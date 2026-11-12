@@ -7,7 +7,7 @@ import CategoryCard from "../components/CategoryCard";
 import SectionTitle from "../components/SectionTitle";
 import ProductCard from "../components/ProductCard";
 
-import { useLanguage } from "../context/LanguageContext";
+import { useLanguage } from "../context/useLanguage";
 import { supabase } from "../lib/supabase";
 
 function Home() {
@@ -20,63 +20,67 @@ function Home() {
   const [loadingProducts, setLoadingProducts] = useState(true);
 
   useEffect(() => {
-    fetchCategories();
-    fetchProducts();
-  }, []);
+    let cancelled = false;
 
-  // Fetch categories from Supabase
-  async function fetchCategories() {
-    setLoadingCategories(true);
+    async function loadHomeData() {
+      // Fetch categories and products together
+      const [categoriesResult, productsResult] = await Promise.all([
+        supabase
+          .from("categories")
+          .select("id, name_en, name_ar, image_url")
+          .order("id", { ascending: true }),
 
-    try {
-      const { data, error } = await supabase
-        .from("categories")
-        .select("id, name_en, name_ar, image_url")
-        .order("id", { ascending: true });
+        supabase
+          .from("products")
+          .select("*"),
+      ]);
 
-      if (error) {
-        console.error("Customer categories error:", error);
+      if (cancelled) return;
+
+      // Handle categories
+      if (categoriesResult.error) {
+        console.error(
+          "Customer categories error:",
+          categoriesResult.error
+        );
         setCategories([]);
-        return;
+      } else {
+        console.log("Customer categories:", categoriesResult.data);
+        setCategories(categoriesResult.data || []);
       }
 
-      console.log("Customer categories:", data);
-      setCategories(data || []);
-    } catch (error) {
-      console.error("Unexpected categories error:", error);
-      setCategories([]);
-    } finally {
       setLoadingCategories(false);
-    }
-  }
 
-  // Fetch products from Supabase
-  async function fetchProducts() {
-    setLoadingProducts(true);
-
-    try {
-      // First, fetch all product columns without filters or joins.
-      const { data, error } = await supabase
-        .from("products")
-        .select("*");
-
-      if (error) {
-        console.error("Customer products error:", error);
+      // Handle products
+      if (productsResult.error) {
+        console.error(
+          "Customer products error:",
+          productsResult.error
+        );
         setProducts([]);
-        return;
+      } else {
+        console.log("All products from Supabase:", productsResult.data);
+        setProducts(productsResult.data || []);
       }
 
-      console.log("All products from Supabase:", data);
-
-      // Show all returned products while diagnosing the issue.
-      setProducts(data || []);
-    } catch (error) {
-      console.error("Unexpected products error:", error);
-      setProducts([]);
-    } finally {
       setLoadingProducts(false);
     }
-  }
+
+    loadHomeData().catch((error) => {
+      if (cancelled) return;
+
+      console.error("Unexpected home data error:", error);
+
+      setCategories([]);
+      setProducts([]);
+      setLoadingCategories(false);
+      setLoadingProducts(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Format category data for CategoryCard
   function formatCategory(category) {
@@ -150,7 +154,8 @@ function Home() {
           <p className="section-message">
             {isArabic
               ? "لا توجد منتجات متاحة."
-              : "No products available."}
+              : "No products available."
+          }
           </p>
         ) : (
           <div className="products-grid">

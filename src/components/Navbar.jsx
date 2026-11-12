@@ -1,41 +1,32 @@
+
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useLanguage } from "../context/LanguageContext";
+import { useLanguage } from "../context/useLanguage";
 import { useBridalList } from "../context/BridalListContext";
-
-
+import { useCart } from "../context/useCart";
+import "./Navbar.css";
 function Navbar() {
   const { list } = useBridalList();
   const { language, toggleLanguage, t } = useLanguage();
+  const { cartCount } = useCart();
 
   const [menuOpen, setMenuOpen] = useState(false);
- const [contactOpen, setContactOpen] = useState(false);
-const [mobileContactOpen, setMobileContactOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const [mobileContactOpen, setMobileContactOpen] = useState(false);
 
   const contactRef = useRef(null);
 
-  // ==========================================
-  // CLOSE MOBILE MENU
-  // ==========================================
-
- function closeMenu() {
-  setMenuOpen(false);
-  setContactOpen(false);
-  setMobileContactOpen(false);
-}
-
-  // ==========================================
-  // TOGGLE CONTACT DROPDOWN
-  // ==========================================
+  function closeMenu() {
+    setMenuOpen(false);
+    setContactOpen(false);
+    setMobileContactOpen(false);
+  }
 
   function toggleContact() {
     setContactOpen((prev) => !prev);
   }
 
-  // ==========================================
-  // CLOSE CONTACT DROPDOWN WHEN CLICKING OUTSIDE
-  // ==========================================
-
+  // Close contact dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event) {
       if (
@@ -53,15 +44,13 @@ const [mobileContactOpen, setMobileContactOpen] = useState(false);
     };
   }, []);
 
-  // ==========================================
-  // CLOSE MENU WHEN ESCAPE IS PRESSED
-  // ==========================================
-
+  // Close menu when Escape is pressed
   useEffect(() => {
     function handleEscape(event) {
       if (event.key === "Escape") {
         setMenuOpen(false);
         setContactOpen(false);
+        setMobileContactOpen(false);
       }
     }
 
@@ -72,16 +61,9 @@ const [mobileContactOpen, setMobileContactOpen] = useState(false);
     };
   }, []);
 
-  // ==========================================
-  // PREVENT BODY SCROLL WHEN MOBILE MENU IS OPEN
-  // ==========================================
-
+  // Prevent body scroll when mobile menu is open
   useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = menuOpen ? "hidden" : "";
 
     return () => {
       document.body.style.overflow = "";
@@ -93,16 +75,9 @@ const [mobileContactOpen, setMobileContactOpen] = useState(false);
       className={`navbar ${menuOpen ? "menu-is-open" : ""}`}
       dir={language === "ar" ? "rtl" : "ltr"}
     >
-      {/* ==========================================
-          NAVBAR CONTAINER
-      ========================================== */}
-
       <div className="navbar-container">
 
-        {/* ==========================================
-            LOGO
-        ========================================== */}
-
+        {/* LOGO */}
         <Link
           to="/home"
           className="logo"
@@ -115,30 +90,28 @@ const [mobileContactOpen, setMobileContactOpen] = useState(false);
           />
         </Link>
 
-        {/* ==========================================
-            DESKTOP NAVIGATION
-        ========================================== */}
-
+        {/* DESKTOP NAVIGATION */}
         <div className="nav-links">
 
-          <Link
-            to="/home"
-            onClick={closeMenu}
-          >
+          {/* TRACK MY ORDER */}
+          <Link to="/track-order" onClick={closeMenu}>
+            {language === "ar" ? "تتبّع طلبي" : "Track My Order"}
+          </Link>
+
+          {/* MY ORDERS */}
+          <Link to="/my-orders" onClick={closeMenu}>
+            {language === "ar" ? "طلباتي" : "My Orders"}
+          </Link>
+
+          <Link to="/home" onClick={closeMenu}>
             {t.nav.home}
           </Link>
 
-          <Link
-            to="/categories"
-            onClick={closeMenu}
-          >
+          <Link to="/categories" onClick={closeMenu}>
             {t.nav.categories}
           </Link>
 
-          <Link
-            to="/checklist"
-            onClick={closeMenu}
-          >
+          <Link to="/checklist" onClick={closeMenu}>
             {t.nav.checklist}
 
             {list.length > 0 && (
@@ -148,10 +121,7 @@ const [mobileContactOpen, setMobileContactOpen] = useState(false);
             )}
           </Link>
 
-          {/* ==========================================
-              DESKTOP CONTACT
-          ========================================== */}
-
+          {/* DESKTOP CONTACT */}
           <div
             className="contact-wrapper"
             ref={contactRef}
@@ -188,7 +158,6 @@ const [mobileContactOpen, setMobileContactOpen] = useState(false);
                 </div>
 
                 {/* INSTAGRAM */}
-
                 <a
                   href="https://www.instagram.com/ghaith._.home/"
                   target="_blank"
@@ -211,7 +180,6 @@ const [mobileContactOpen, setMobileContactOpen] = useState(false);
                 </a>
 
                 {/* WHATSAPP */}
-
                 <a
                   href="https://wa.me/96171523197"
                   target="_blank"
@@ -238,14 +206,10 @@ const [mobileContactOpen, setMobileContactOpen] = useState(false);
           </div>
         </div>
 
-        {/* ==========================================
-            RIGHT ACTIONS
-        ========================================== */}
-
+        {/* RIGHT ACTIONS */}
         <div className="nav-actions">
 
           {/* LANGUAGE */}
-
           <button
             type="button"
             className="language-btn"
@@ -256,14 +220,29 @@ const [mobileContactOpen, setMobileContactOpen] = useState(false);
             </span>
 
             <span>
-              {language === "en"
-                ? "العربية"
-                : "English"}
+              {language === "en" ? "العربية" : "English"}
             </span>
           </button>
 
-          {/* BRIDAL LIST */}
+          {/* SHOPPING CART */}
+          <Link
+            to="/cart"
+            className="shopping-cart-btn"
+            onClick={closeMenu}
+            aria-label="Shopping Cart"
+          >
+            <span className="shopping-cart-icon">
+              🛒
+            </span>
 
+            {cartCount > 0 && (
+              <span className="shopping-cart-count">
+                {cartCount}
+              </span>
+            )}
+          </Link>
+
+          {/* BRIDAL LIST */}
           <Link
             to="/checklist"
             className="cart-btn"
@@ -282,7 +261,6 @@ const [mobileContactOpen, setMobileContactOpen] = useState(false);
           </Link>
 
           {/* MOBILE MENU BUTTON */}
-
           <button
             type="button"
             className="mobile-menu-btn"
@@ -307,54 +285,46 @@ const [mobileContactOpen, setMobileContactOpen] = useState(false);
         </div>
       </div>
 
-      {/* ==========================================
-          MOBILE MENU
-      ========================================== */}
-
+      {/* MOBILE MENU */}
       <div
         className={`mobile-menu ${
           menuOpen ? "open" : ""
         }`}
       >
 
-        {/* HOME */}
-
-        <Link
-          to="/home"
-          onClick={closeMenu}
-        >
+        {/* TRACK MY ORDER */}
+        <Link to="/track-order" onClick={closeMenu}>
           <span>
-            {t.nav.home}
+            {language === "ar" ? "تتبّع طلبي" : "Track My Order"}
           </span>
 
-          <span className="mobile-arrow">
-            →
+          <span className="mobile-arrow">→</span>
+        </Link>
+
+        {/* MY ORDERS */}
+        <Link to="/my-orders" onClick={closeMenu}>
+          <span>
+            {language === "ar" ? "طلباتي" : "My Orders"}
           </span>
+
+          <span className="mobile-arrow">→</span>
+        </Link>
+
+        {/* HOME */}
+        <Link to="/home" onClick={closeMenu}>
+          <span>{t.nav.home}</span>
+          <span className="mobile-arrow">→</span>
         </Link>
 
         {/* CATEGORIES */}
-
-        <Link
-          to="/categories"
-          onClick={closeMenu}
-        >
-          <span>
-            {t.nav.categories}
-          </span>
-
-          <span className="mobile-arrow">
-            →
-          </span>
+        <Link to="/categories" onClick={closeMenu}>
+          <span>{t.nav.categories}</span>
+          <span className="mobile-arrow">→</span>
         </Link>
 
         {/* CHECKLIST */}
-
-        <Link
-          to="/checklist"
-          onClick={closeMenu}
-        >
+        <Link to="/checklist" onClick={closeMenu}>
           <span className="mobile-checklist-name">
-
             {t.nav.checklist}
 
             {list.length > 0 && (
@@ -362,97 +332,98 @@ const [mobileContactOpen, setMobileContactOpen] = useState(false);
                 {list.length}
               </span>
             )}
-
           </span>
 
-          <span className="mobile-arrow">
-            →
-          </span>
+          <span className="mobile-arrow">→</span>
         </Link>
 
-        {/* ==========================================
-            MOBILE CONTACT
-        ========================================== */}
+        {/* MOBILE SHOPPING CART */}
+        <Link
+          to="/cart"
+          className="mobile-cart-link"
+          onClick={closeMenu}
+        >
+          <span>
+            {language === "ar" ? "سلة التسوق" : "Shopping Cart"}
 
-       <div className="mobile-contact-section">
+            {cartCount > 0 && (
+              <span className="mobile-cart-count">
+                {cartCount}
+              </span>
+            )}
+          </span>
 
-  <button
-    type="button"
-    className="mobile-contact-btn"
-    onClick={(e) => {
-      e.preventDefault();
-      e.stopPropagation();
+          <span className="mobile-arrow">→</span>
+        </Link>
 
-      setMobileContactOpen((prev) => !prev);
-    }}
-  >
-    <span>Contact Us</span>
+        {/* MOBILE CONTACT */}
+        <div className="mobile-contact-section">
 
-    <span className="mobile-contact-chevron">
-      {mobileContactOpen ? "↑" : "↓"}
-    </span>
-  </button>
+          <button
+            type="button"
+            className="mobile-contact-btn"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setMobileContactOpen((prev) => !prev);
+            }}
+          >
+            <span>Contact Us</span>
 
+            <span className="mobile-contact-chevron">
+              {mobileContactOpen ? "↑" : "↓"}
+            </span>
+          </button>
 
-  {mobileContactOpen && (
-    <div className="mobile-contact-options">
+          {mobileContactOpen && (
+            <div className="mobile-contact-options">
 
-      <a
-        href="https://www.instagram.com/ghaith._.home/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mobile-contact-option"
-        onClick={() => {
-          setMobileContactOpen(false);
-          setMenuOpen(false);
-        }}
-      >
-        <span className="mobile-contact-icon">
-          ◎
-        </span>
+              <a
+                href="https://www.instagram.com/ghaith._.home/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mobile-contact-option"
+                onClick={closeMenu}
+              >
+                <span className="mobile-contact-icon">
+                  ◎
+                </span>
 
-        <span className="mobile-contact-name">
-          Instagram
-        </span>
+                <span className="mobile-contact-name">
+                  Instagram
+                </span>
 
-        <span className="mobile-contact-arrow">
-          ↗
-        </span>
-      </a>
+                <span className="mobile-contact-arrow">
+                  ↗
+                </span>
+              </a>
 
+              <a
+                href="https://wa.me/96171523197"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mobile-contact-option"
+                onClick={closeMenu}
+              >
+                <span className="mobile-contact-icon">
+                  ◌
+                </span>
 
-      <a
-        href="https://wa.me/96171523197"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mobile-contact-option"
-        onClick={() => {
-          setMobileContactOpen(false);
-          setMenuOpen(false);
-        }}
-      >
-        <span className="mobile-contact-icon">
-          ◌
-        </span>
+                <span className="mobile-contact-name">
+                  WhatsApp
+                </span>
 
-        <span className="mobile-contact-name">
-          WhatsApp
-        </span>
+                <span className="mobile-contact-arrow">
+                  ↗
+                </span>
+              </a>
 
-        <span className="mobile-contact-arrow">
-          ↗
-        </span>
-      </a>
+            </div>
+          )}
 
-    </div>
-  )}
+        </div>
 
-</div>
-
-        {/* ==========================================
-            MOBILE LANGUAGE
-        ========================================== */}
-
+        {/* MOBILE LANGUAGE */}
         <button
           type="button"
           className="mobile-language-btn"
@@ -462,14 +433,10 @@ const [mobileContactOpen, setMobileContactOpen] = useState(false);
           }}
         >
           <span>
-            {language === "en"
-              ? "العربية"
-              : "English"}
+            {language === "en" ? "العربية" : "English"}
           </span>
 
-          <span>
-            ◎
-          </span>
+          <span>◎</span>
         </button>
 
       </div>

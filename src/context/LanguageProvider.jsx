@@ -1,13 +1,14 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import en from "../i18n/eng";
-import ar from "../i18n/arb";
 
-const LanguageContext = createContext();
+import { useEffect, useState } from "react";
+import { LanguageContext } from "./LanguageContext";
+
+import en from "../i18n/eng.js";
+import ar from "../i18n/arb.js";
 
 export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState(
-    localStorage.getItem("language") || "en"
-  );
+  const [language, setLanguage] = useState(() => {
+    return localStorage.getItem("language") || "en";
+  });
 
   const translations = language === "ar" ? ar : en;
 
@@ -15,11 +16,14 @@ export function LanguageProvider({ children }) {
     localStorage.setItem("language", language);
 
     document.documentElement.lang = language;
-    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    document.documentElement.dir =
+      language === "ar" ? "rtl" : "ltr";
   }, [language]);
 
   const toggleLanguage = () => {
-    setLanguage((current) => (current === "en" ? "ar" : "en"));
+    setLanguage((current) =>
+      current === "en" ? "ar" : "en"
+    );
   };
 
   return (
@@ -34,8 +38,4 @@ export function LanguageProvider({ children }) {
       {children}
     </LanguageContext.Provider>
   );
-}
-
-export function useLanguage() {
-  return useContext(LanguageContext);
 }

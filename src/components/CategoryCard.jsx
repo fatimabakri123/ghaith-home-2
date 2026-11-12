@@ -1,6 +1,6 @@
 
 import { Link } from "react-router-dom";
-import { useLanguage } from "../context/LanguageContext";
+import { useLanguage } from "../context/useLanguage";
 
 function CategoryCard({ category }) {
   const { language } = useLanguage();
@@ -19,12 +19,12 @@ function CategoryCard({ category }) {
           "Category"
         }
         className="category-card-image"
-        onError={(e) => {
-          console.error(
-            "Category image failed:",
-            category.image_url
-          );
-        }}
+        onError={() => {
+  console.error(
+    "Category image failed:",
+    category.image_url
+  );
+}}
       />
 
       {/* Overlay */}

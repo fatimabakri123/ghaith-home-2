@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Routes,
@@ -6,6 +7,9 @@ import {
   useLocation,
 } from "react-router-dom";
 
+import { CartProvider } from "./context/CartProvider";
+import { LanguageProvider } from "./context/LanguageProvider";
+import MyOrders from "./pages/MyOrders";
 import Navbar from "./components/Navbar";
 
 import IntroPage from "./pages/IntroPage";
@@ -15,6 +19,9 @@ import Categories from "./pages/Categories";
 import Category from "./pages/Category";
 import ProductDetails from "./pages/ProductDetails";
 import Checklist from "./pages/Checklist";
+import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import TrackOrder from "./pages/TrackOrder";
 
 import AdminLogin from "./admin/AdminLogin";
 import AdminDashboard from "./admin/AdminDashboard";
@@ -22,6 +29,8 @@ import ProtectedAdminRoute from "./admin/ProtectedAdminRoute";
 import AdminProducts from "./admin/AdminProducts";
 import AddProduct from "./admin/AddProduct";
 import AdminCategories from "./admin/AdminCategories";
+import AdminOrders from "./admin/AdminOrders";
+import TrackOrderSearch from "./pages/TrackOrderSearch";
 
 function Offers() {
   return <div>Offers</div>;
@@ -36,53 +45,43 @@ function AppContent() {
 
   const hideNavbar =
     location.pathname === "/" ||
-    location.pathname === "/role";
+    location.pathname === "/role" ||
+    location.pathname.startsWith("/track/");
 
   return (
     <>
       {!hideNavbar && <Navbar />}
 
       <Routes>
-        {/* INTRO VIDEO */}
         <Route path="/" element={<IntroPage />} />
-
-        {/* ROLE SELECTION */}
         <Route path="/role" element={<RolePage />} />
 
-        {/* CUSTOMER HOME */}
         <Route path="/home" element={<Home />} />
-
-        {/* CATEGORIES */}
         <Route path="/categories" element={<Categories />} />
 
-        {/* SINGLE CATEGORY */}
         <Route
           path="/category/:categoryId"
           element={<Category />}
         />
 
-        {/* PRODUCT DETAILS */}
         <Route
           path="/product/:id"
           element={<ProductDetails />}
         />
 
-        {/* CHECKLIST */}
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/track/:token" element={<TrackOrder />} />
+
         <Route path="/checklist" element={<Checklist />} />
-
-        {/* OFFERS */}
         <Route path="/offers" element={<Offers />} />
-
-        {/* ABOUT */}
         <Route path="/about" element={<About />} />
 
-        {/* ADMIN LOGIN */}
         <Route
           path="/admin/login"
           element={<AdminLogin />}
         />
 
-        {/* ADMIN DASHBOARD */}
         <Route
           path="/admin"
           element={
@@ -92,7 +91,6 @@ function AppContent() {
           }
         />
 
-        {/* ADMIN PRODUCTS */}
         <Route
           path="/admin/products"
           element={
@@ -102,7 +100,6 @@ function AppContent() {
           }
         />
 
-        {/* ADD PRODUCT */}
         <Route
           path="/admin/products/add"
           element={
@@ -112,7 +109,6 @@ function AppContent() {
           }
         />
 
-        {/* ADMIN CATEGORIES */}
         <Route
           path="/admin/categories"
           element={
@@ -122,17 +118,29 @@ function AppContent() {
           }
         />
 
-        {/* OWNER LOGIN */}
+        <Route
+          path="/admin/orders"
+          element={
+            <ProtectedAdminRoute>
+              <AdminOrders />
+            </ProtectedAdminRoute>
+          }
+        />
+
         <Route
           path="/owner/login"
           element={<div>Owner Login</div>}
         />
-
-        {/* UNKNOWN ROUTES */}
+<Route
+  path="/track-order"
+  element={<TrackOrderSearch />}
+/>
+<Route path="/my-orders" element={<MyOrders />} />
         <Route
           path="*"
           element={<Navigate to="/" replace />}
         />
+        
       </Routes>
     </>
   );
@@ -141,7 +149,11 @@ function AppContent() {
 function App() {
   return (
     <BrowserRouter>
-      <AppContent />
+      <LanguageProvider>
+        <CartProvider>
+          <AppContent />
+        </CartProvider>
+      </LanguageProvider>
     </BrowserRouter>
   );
 }

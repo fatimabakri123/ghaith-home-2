@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
 function AdminCategories() {
-    const navigate = useNavigate();
-  const [categories, setCategories] = useState([]);
+  const navigate = useNavigate();
 
+  const [categories, setCategories] = useState([]);
   const [nameEn, setNameEn] = useState("");
   const [nameAr, setNameAr] = useState("");
   const [imageFile, setImageFile] = useState(null);
@@ -17,12 +18,8 @@ function AdminCategories() {
   const [fetching, setFetching] = useState(true);
   const [message, setMessage] = useState("");
 
-  // =========================
   // FETCH CATEGORIES
-  // =========================
-  async function fetchCategories() {
-    setFetching(true);
-
+  const fetchCategories = useCallback(async () => {
     const { data, error } = await supabase
       .from("categories")
       .select("*")
@@ -36,15 +33,37 @@ function AdminCategories() {
     }
 
     setFetching(false);
-  }
-
-  useEffect(() => {
-    fetchCategories();
   }, []);
 
-  // =========================
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCategories() {
+      const { data, error } = await supabase
+        .from("categories")
+        .select("*")
+        .order("id", { ascending: true });
+
+      if (cancelled) return;
+
+      if (error) {
+        console.error("FETCH CATEGORIES ERROR:", error);
+        setMessage(error.message);
+      } else {
+        setCategories(data || []);
+      }
+
+      setFetching(false);
+    }
+
+    loadCategories();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // RESET FORM
-  // =========================
   function resetForm() {
     setNameEn("");
     setNameAr("");
@@ -60,18 +79,14 @@ function AdminCategories() {
     }
   }
 
-  // =========================
   // UPLOAD IMAGE
-  // =========================
   async function uploadImage() {
     if (!imageFile) {
       return oldImageUrl || "";
     }
 
     const fileExt = imageFile.name.split(".").pop();
-
     const fileName = `category-${Date.now()}.${fileExt}`;
-
     const filePath = `categories/${fileName}`;
 
     const { error: uploadError } = await supabase.storage
@@ -93,17 +108,10 @@ function AdminCategories() {
     return data.publicUrl;
   }
 
-  // =========================
   // ADD / UPDATE CATEGORY
-  // =========================
   async function handleSubmit(e) {
     e.preventDefault();
-       const {
-  data: { session },
-} = await supabase.auth.getSession();
 
-console.log("ADMIN SESSION:", session);
-console.log("USER:", session?.user);
     setMessage("");
 
     if (!nameEn.trim() || !nameAr.trim()) {
@@ -116,9 +124,6 @@ console.log("USER:", session?.user);
     try {
       const imageUrl = await uploadImage();
 
-      // =========================
-      // UPDATE
-      // =========================
       if (editingId) {
         const { error } = await supabase
           .from("categories")
@@ -129,17 +134,10 @@ console.log("USER:", session?.user);
           })
           .eq("id", editingId);
 
-        if (error) {
-          throw error;
-        }
+        if (error) throw error;
 
         setMessage("Category updated successfully.");
-      }
-
-      // =========================
-      // ADD
-      // =========================
-      else {
+      } else {
         const { error } = await supabase
           .from("categories")
           .insert([
@@ -150,9 +148,7 @@ console.log("USER:", session?.user);
             },
           ]);
 
-        if (error) {
-          throw error;
-        }
+        if (error) throw error;
 
         setMessage("Category added successfully.");
       }
@@ -162,23 +158,18 @@ console.log("USER:", session?.user);
     } catch (error) {
       console.error("CATEGORY ERROR:", error);
       setMessage(error.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
-  // =========================
-  // EDIT
-  // =========================
+  // EDIT CATEGORY
   function handleEdit(category) {
     setEditingId(category.id);
-
     setNameEn(category.name_en || "");
     setNameAr(category.name_ar || "");
-
     setOldImageUrl(category.image_url || "");
     setImageFile(null);
-
     setMessage("");
 
     window.scrollTo({
@@ -187,72 +178,58 @@ console.log("USER:", session?.user);
     });
   }
 
-  // =========================
-  // DELETE
-  // =========================
+  // DELETE CATEGORY
   async function handleDelete(id) {
     const confirmed = window.confirm(
       "Are you sure you want to delete this category?"
     );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     setLoading(true);
 
-    const { error } = await supabase
-      .from("categories")
-      .delete()
-      .eq("id", id);
+    try {
+      const { error } = await supabase
+        .from("categories")
+        .delete()
+        .eq("id", id);
 
-    if (error) {
-      console.error("DELETE CATEGORY ERROR:", error);
-      setMessage(error.message);
-    } else {
+      if (error) throw error;
+
       setMessage("Category deleted successfully.");
       await fetchCategories();
+    } catch (error) {
+      console.error("DELETE CATEGORY ERROR:", error);
+      setMessage(error.message);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   return (
     <main className="admin-categories">
+      {/* HEADER */}
+      <div className="admin-categories-header">
+        <div>
+          <p>Bridal Home</p>
+          <h1>Categories</h1>
+        </div>
 
-      {/* =========================
-          HEADER
-      ========================= */}
-    <div className="admin-categories-header">
+        <button
+          className="back-button"
+          onClick={() => navigate("/admin")}
+        >
+          ← Back to Dashboard
+        </button>
+      </div>
 
-  <div>
-    <p>Bridal Home</p>
-    <h1>Categories</h1>
-  </div>
-
-  <button
-    className="back-button"
-    onClick={() => navigate("/admin")}
-  >
-    ← Back to Dashboard
-  </button>
-
-</div>
-
-      {/* =========================
-          FORM
-      ========================= */}
+      {/* FORM */}
       <section className="category-form-card">
-
-        <h2>
-          {editingId ? "Edit Category" : "Add Category"}
-        </h2>
+        <h2>{editingId ? "Edit Category" : "Add Category"}</h2>
 
         <form onSubmit={handleSubmit}>
-
           <div className="form-group">
             <label>Category Name (English)</label>
-
             <input
               type="text"
               value={nameEn}
@@ -261,10 +238,8 @@ console.log("USER:", session?.user);
             />
           </div>
 
-
           <div className="form-group">
             <label>Category Name (Arabic)</label>
-
             <input
               type="text"
               value={nameAr}
@@ -274,10 +249,8 @@ console.log("USER:", session?.user);
             />
           </div>
 
-
           <div className="form-group">
             <label>Category Image</label>
-
             <input
               id="category-image"
               type="file"
@@ -288,25 +261,16 @@ console.log("USER:", session?.user);
             />
           </div>
 
-
-          {/* CURRENT IMAGE */}
           {editingId && oldImageUrl && !imageFile && (
             <div className="current-image">
               <p>Current Image</p>
-
-              <img
-                src={oldImageUrl}
-                alt={nameEn}
-              />
+              <img src={oldImageUrl} alt={nameEn} />
             </div>
           )}
 
-
-          {/* NEW IMAGE PREVIEW */}
           {imageFile && (
             <div className="current-image">
               <p>New Image</p>
-
               <img
                 src={URL.createObjectURL(imageFile)}
                 alt="Preview"
@@ -314,129 +278,80 @@ console.log("USER:", session?.user);
             </div>
           )}
 
-
           <div className="form-buttons">
-
-            <button
-              type="submit"
-              disabled={loading}
-            >
+            <button type="submit" disabled={loading}>
               {loading
                 ? "Saving..."
                 : editingId
-                ? "Update Category"
-                : "Add Category"}
+                  ? "Update Category"
+                  : "Add Category"}
             </button>
 
-
             {editingId && (
-              <button
-                type="button"
-                onClick={resetForm}
-              >
+              <button type="button" onClick={resetForm}>
                 Cancel
               </button>
             )}
-
           </div>
-
         </form>
 
         {message && (
-          <p className="category-message">
-            {message}
-          </p>
+          <p className="category-message">{message}</p>
         )}
-
       </section>
 
-
-      {/* =========================
-          CATEGORY LIST
-      ========================= */}
+      {/* CATEGORY LIST */}
       <section className="categories-list">
-
         <div className="categories-list-header">
           <h2>All Categories</h2>
-
-          <span>
-            {categories.length} categories
-          </span>
+          <span>{categories.length} categories</span>
         </div>
-
 
         {fetching ? (
           <p>Loading categories...</p>
         ) : categories.length === 0 ? (
           <p>No categories found.</p>
         ) : (
-
           <div className="categories-grid">
-
             {categories.map((category) => (
-
               <div
                 className="category-admin-card"
                 key={category.id}
               >
-
                 <div className="category-admin-image">
-
                   {category.image_url ? (
                     <img
                       src={category.image_url}
                       alt={category.name_en}
                     />
                   ) : (
-                    <div className="no-image">
-                      No Image
-                    </div>
+                    <div className="no-image">No Image</div>
                   )}
-
                 </div>
-
 
                 <div className="category-admin-info">
-
-                  <h3>
-                    {category.name_en}
-                  </h3>
-
-                  <p dir="rtl">
-                    {category.name_ar}
-                  </p>
-
+                  <h3>{category.name_en}</h3>
+                  <p dir="rtl">{category.name_ar}</p>
                 </div>
 
-
                 <div className="category-admin-actions">
-
-                  <button
-                    onClick={() => handleEdit(category)}
-                  >
+                  <button onClick={() => handleEdit(category)}>
                     ✏️ Edit
                   </button>
-
 
                   <button
                     onClick={() => handleDelete(category.id)}
                     className="delete-button"
+                    disabled={loading}
                   >
                     🗑️ Delete
                   </button>
-
                 </div>
-
               </div>
-
             ))}
-
           </div>
-
         )}
-
       </section>
-
     </main>
   );
 }

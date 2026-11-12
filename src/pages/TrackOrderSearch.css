@@ -1,0 +1,125 @@
+
+.track-search-page {
+  min-height: 75vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: #faf6f2;
+}
+
+.track-search-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 48px 42px;
+  background: #fffdfb;
+  border: 1px solid #eadfd4;
+  border-radius: 20px;
+  box-shadow: 0 12px 35px rgba(157, 112, 80, 0.09);
+  text-align: center;
+}
+
+.track-search-label {
+  display: inline-block;
+  margin-bottom: 15px;
+  color: #b88962;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.track-search-card h1 {
+  margin: 0 0 14px;
+  color: #8f6548;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.track-search-card p {
+  margin: 0 auto 30px;
+  max-width: 410px;
+  color: #8d8177;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.track-search-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: start;
+}
+
+.track-search-card label {
+  color: #79563e;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.track-search-card input {
+  width: 100%;
+  padding: 15px 16px;
+  border: 1px solid #e4d5c7;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #79563e;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.track-search-card input:focus {
+  border-color: #b88962;
+  box-shadow: 0 0 0 3px rgba(184, 137, 98, 0.12);
+}
+
+.track-search-card input::placeholder {
+  color: #b8aaa0;
+}
+
+.track-search-card button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #9d7050;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.track-search-card button:hover {
+  background: #825a3f;
+  transform: translateY(-1px);
+}
+
+.track-search-card small {
+  display: block;
+  margin-top: 24px;
+  color: #a4978d;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+  .track-search-page {
+    min-height: 70vh;
+    padding: 35px 16px;
+  }
+
+  .track-search-card {
+    padding: 35px 22px;
+    border-radius: 16px;
+  }
+
+  .track-search-card h1 {
+    font-size: 26px;
+  }
+
+  .track-search-card p {
+    font-size: 14px;
+  }
+}
