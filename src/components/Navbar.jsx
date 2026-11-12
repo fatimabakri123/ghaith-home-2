@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "../context/useLanguage";
 import { useBridalList } from "../context/BridalListContext";
 import { useCart } from "../context/useCart";
-import "./Navbar.css";
+import "./navbar.css";
 function Navbar() {
   const { list } = useBridalList();
   const { language, toggleLanguage, t } = useLanguage();
