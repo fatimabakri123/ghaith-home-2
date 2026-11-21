@@ -1,3 +1,4 @@
+
 import "./intro.css";
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -11,17 +12,17 @@ function IntroPage() {
 
     if (video) {
       video.play().catch(() => {
-        // If autoplay is blocked, the video controls remain available.
+        // Video controls remain available if autoplay is blocked.
       });
     }
   }, []);
 
   function handleVideoEnd() {
-    navigate("/role", { replace: true });
+    navigate("/home", { replace: true });
   }
 
   function skipIntro() {
-    navigate("/role", { replace: true });
+    navigate("/home", { replace: true });
   }
 
   return (

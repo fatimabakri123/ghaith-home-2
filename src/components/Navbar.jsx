@@ -4,7 +4,9 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "../context/useLanguage";
 import { useBridalList } from "../context/BridalListContext";
 import { useCart } from "../context/useCart";
+import { supabase } from "../lib/supabase";
 import "./navbar.css";
+
 function Navbar() {
   const { list } = useBridalList();
   const { language, toggleLanguage, t } = useLanguage();
@@ -13,8 +15,65 @@ function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [mobileContactOpen, setMobileContactOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const contactRef = useRef(null);
+
+  // CHECK IF CURRENT USER IS ADMIN
+  useEffect(() => {
+    let cancelled = false;
+
+    async function checkAdmin() {
+      try {
+        const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+          if (!cancelled) setIsAdmin(false);
+          return;
+        }
+
+        const { data: profile, error } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", user.id)
+          .single();
+
+        if (!cancelled) {
+          setIsAdmin(!error && profile?.role === "admin");
+        }
+      } catch (error) {
+        console.error("NAVBAR ADMIN CHECK ERROR:", error);
+
+        if (!cancelled) {
+          setIsAdmin(false);
+        }
+      }
+    }
+
+    checkAdmin();
+
+    // LISTEN FOR LOGIN AND LOGOUT
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        setIsAdmin(false);
+      } else {
+        // Run after the auth callback finishes
+        Promise.resolve().then(() => {
+          checkAdmin();
+        });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   function closeMenu() {
     setMenuOpen(false);
@@ -26,7 +85,7 @@ function Navbar() {
     setContactOpen((prev) => !prev);
   }
 
-  // Close contact dropdown when clicking outside
+  // CLOSE CONTACT DROPDOWN WHEN CLICKING OUTSIDE
   useEffect(() => {
     function handleClickOutside(event) {
       if (
@@ -44,7 +103,7 @@ function Navbar() {
     };
   }, []);
 
-  // Close menu when Escape is pressed
+  // CLOSE MENU WHEN ESCAPE IS PRESSED
   useEffect(() => {
     function handleEscape(event) {
       if (event.key === "Escape") {
@@ -61,7 +120,7 @@ function Navbar() {
     };
   }, []);
 
-  // Prevent body scroll when mobile menu is open
+  // PREVENT BODY SCROLL WHEN MOBILE MENU IS OPEN
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
 
@@ -93,24 +152,35 @@ function Navbar() {
         {/* DESKTOP NAVIGATION */}
         <div className="nav-links">
 
-          {/* TRACK MY ORDER */}
-          <Link to="/track-order" onClick={closeMenu}>
-            {language === "ar" ? "تتبّع طلبي" : "Track My Order"}
-          </Link>
+          {/* OWNER DASHBOARD - ADMIN ONLY */}
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="owner-dashboard-link"
+              onClick={closeMenu}
+            >
+              {language === "ar"
+                ? "لوحة المالك"
+                : "Owner Dashboard"}
+            </Link>
+          )}
 
           {/* MY ORDERS */}
           <Link to="/my-orders" onClick={closeMenu}>
             {language === "ar" ? "طلباتي" : "My Orders"}
           </Link>
 
+          {/* HOME */}
           <Link to="/home" onClick={closeMenu}>
             {t.nav.home}
           </Link>
 
+          {/* CATEGORIES */}
           <Link to="/categories" onClick={closeMenu}>
             {t.nav.categories}
           </Link>
 
+          {/* CHECKLIST */}
           <Link to="/checklist" onClick={closeMenu}>
             {t.nav.checklist}
 
@@ -292,14 +362,18 @@ function Navbar() {
         }`}
       >
 
-        {/* TRACK MY ORDER */}
-        <Link to="/track-order" onClick={closeMenu}>
-          <span>
-            {language === "ar" ? "تتبّع طلبي" : "Track My Order"}
-          </span>
+        {/* OWNER DASHBOARD - ADMIN ONLY */}
+        {isAdmin && (
+          <Link to="/admin" onClick={closeMenu}>
+            <span>
+              {language === "ar"
+                ? "لوحة المالك"
+                : "Owner Dashboard"}
+            </span>
 
-          <span className="mobile-arrow">→</span>
-        </Link>
+            <span className="mobile-arrow">→</span>
+          </Link>
+        )}
 
         {/* MY ORDERS */}
         <Link to="/my-orders" onClick={closeMenu}>
@@ -344,7 +418,9 @@ function Navbar() {
           onClick={closeMenu}
         >
           <span>
-            {language === "ar" ? "سلة التسوق" : "Shopping Cart"}
+            {language === "ar"
+              ? "سلة التسوق"
+              : "Shopping Cart"}
 
             {cartCount > 0 && (
               <span className="mobile-cart-count">
@@ -378,6 +454,7 @@ function Navbar() {
           {mobileContactOpen && (
             <div className="mobile-contact-options">
 
+              {/* INSTAGRAM */}
               <a
                 href="https://www.instagram.com/ghaith._.home/"
                 target="_blank"
@@ -398,6 +475,7 @@ function Navbar() {
                 </span>
               </a>
 
+              {/* WHATSAPP */}
               <a
                 href="https://wa.me/96171523197"
                 target="_blank"

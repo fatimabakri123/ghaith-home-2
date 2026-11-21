@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useLanguage } from "../context/useLanguage";
 import { useBridalList } from "../context/BridalListContext";
 import { useCart } from "../context/useCart";
@@ -53,6 +53,7 @@ function getColorValue(value) {
 
 function ProductDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const { language } = useLanguage();
   const { addToList } = useBridalList();
@@ -454,6 +455,38 @@ function ProductDetails() {
     setTimeout(() => setCartMessage(""), 3000);
   }
 
+  // BUY NOW - DIRECT CHECKOUT
+  function handleBuyNow() {
+    if (!product || !canPurchase) return;
+
+    if (hasVariants && !selectedVariant) {
+      setCartMessage(
+        isEnglish
+          ? "Please select all product options."
+          : "يرجى اختيار جميع خيارات المنتج."
+      );
+      return;
+    }
+
+    const buyNowItem = {
+      ...product,
+      quantity: 1,
+      variant_id: selectedVariant?.id ?? null,
+      selectedVariant: selectedVariant
+        ? {
+            ...selectedVariant,
+            options: selectedOptions,
+          }
+        : null,
+    };
+
+    navigate("/checkout", {
+      state: {
+        buyNowItem,
+      },
+    });
+  }
+
   // LOADING
   if (loading) {
     return (
@@ -531,6 +564,7 @@ function ProductDetails() {
       </div>
 
       <div className="product-details-container">
+
         {/* IMAGE GALLERY */}
         <div className="product-gallery">
           <div className="product-main-image">
@@ -574,16 +608,6 @@ function ProductDetails() {
                 </div>
               </>
             )}
-
-            {canPurchase ? (
-              <span className="available product-availability">
-                {isEnglish ? "Available" : "متوفر"}
-              </span>
-            ) : (
-              <span className="out-of-stock product-availability">
-                {isEnglish ? "Out of Stock" : "غير متوفر"}
-              </span>
-            )}
           </div>
 
           {images.length > 1 && (
@@ -609,10 +633,31 @@ function ProductDetails() {
 
         {/* PRODUCT INFORMATION */}
         <div className="product-details-info">
+
           <p className="product-details-category">
             {categoryName ||
               (isEnglish ? "Uncategorized" : "بدون قسم")}
           </p>
+
+          {/* BRIDAL LIST HEART */}
+          <button
+            type="button"
+            className="bridal-heart-button"
+            onClick={handleAddToBridalList}
+            disabled={!canPurchase}
+            aria-label={
+              isEnglish
+                ? "Add to Bridal List"
+                : "إضافة إلى قائمة العروس"
+            }
+            title={
+              isEnglish
+                ? "Add to Bridal List"
+                : "إضافة إلى قائمة العروس"
+            }
+          >
+            <span>♡</span>
+          </button>
 
           <h1>{name}</h1>
 
@@ -628,6 +673,19 @@ function ProductDetails() {
               ? `${isEnglish ? "From" : "ابتداءً من"} ${formattedPrice}`
               : formattedPrice}
           </p>
+
+          {/* AVAILABILITY - DIRECTLY UNDER PRICE */}
+          <div className="product-details-stock">
+            {canPurchase ? (
+              <span className="stock-available">
+                ✓ {isEnglish ? "Available" : "متوفر"}
+              </span>
+            ) : (
+              <span className="stock-unavailable">
+                ✕ {isEnglish ? "Out of Stock" : "غير متوفر"}
+              </span>
+            )}
+          </div>
 
           {/* DYNAMIC ATTRIBUTES */}
           {hasVariants && (
@@ -723,19 +781,6 @@ function ProductDetails() {
             </div>
           )}
 
-          {/* STOCK */}
-          <div className="product-details-stock">
-            {canPurchase ? (
-              <span className="stock-available">
-                ✓ {isEnglish ? "Available" : "متوفر"}
-              </span>
-            ) : (
-              <span className="stock-unavailable">
-                ✕ {isEnglish ? "Out of Stock" : "غير متوفر"}
-              </span>
-            )}
-          </div>
-
           {/* ADD TO CART */}
           <button
             type="button"
@@ -753,27 +798,25 @@ function ProductDetails() {
             </span>
           </button>
 
+          {/* BUY NOW */}
+          <button
+            type="button"
+            className="buy-now-button"
+            onClick={handleBuyNow}
+            disabled={
+              !canPurchase ||
+              (hasVariants && !selectedVariant)
+            }
+          >
+            {isEnglish ? "Buy Now" : "اشتري الآن"}
+          </button>
+
           {cartMessage && (
             <p className="cart-success-message">
               {cartMessage}
             </p>
           )}
 
-          {/* ADD TO BRIDAL LIST */}
-          <button
-            type="button"
-            className="add-to-bridal-list"
-            onClick={handleAddToBridalList}
-            disabled={!canPurchase}
-          >
-            <span className="add-icon">+</span>
-
-            <span>
-              {isEnglish
-                ? "Add to Bridal List"
-                : "إضافة إلى قائمة العروس"}
-            </span>
-          </button>
         </div>
       </div>
     </main>

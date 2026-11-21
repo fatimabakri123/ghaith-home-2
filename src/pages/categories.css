@@ -1,0 +1,133 @@
+
+.categories-toolbar {
+  width: 86%;
+  max-width: 1250px;
+  margin: 35px auto 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.categories-search {
+  flex: 1;
+  min-width: 220px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 17px;
+  background: #ffffff;
+  border: 1px solid #e3e6ed;
+  border-radius: 13px;
+  transition: 0.25s ease;
+}
+
+.categories-search:focus-within {
+  border-color: #702d48;
+  box-shadow: 0 0 0 3px rgba(112, 45, 72, 0.08);
+}
+
+.search-icon {
+  color: #702d48;
+  font-size: 25px;
+}
+
+.categories-search input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #493746;
+  font-size: 14px;
+}
+
+.categories-search input::placeholder {
+  color: #9aa3b0;
+}
+
+.clear-search {
+  border: none;
+  background: transparent;
+  color: #702d48;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.categories-filter {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 15px;
+  background: #ffffff;
+  border: 1px solid #e3e6ed;
+  border-radius: 13px;
+  color: #702d48;
+}
+
+.categories-filter select {
+  height: 100%;
+  min-width: 145px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #493746;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.clear-filters {
+  min-height: 45px;
+  padding: 0 17px;
+  border: 1px solid #702d48;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #702d48;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.clear-filters:hover {
+  background: #702d48;
+  color: #ffffff;
+}
+
+.categories-results {
+  width: 86%;
+  max-width: 1250px;
+  margin: 0 auto 18px;
+  color: #718399;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .categories-toolbar {
+    width: 90%;
+    gap: 10px;
+  }
+
+  .categories-search {
+    flex-basis: 100%;
+  }
+
+  .categories-filter {
+    flex: 1;
+  }
+
+  .categories-filter select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .clear-filters {
+    flex: 1;
+  }
+
+  .categories-results {
+    width: 90%;
+  }
+}

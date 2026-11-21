@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../context/useLanguage";
 import { useCart } from "../context/useCart";
 import { supabase } from "../lib/supabase";
@@ -18,7 +18,6 @@ function saveOrderForDevice(order) {
       ? existingOrders
       : [];
 
-    // Prevent saving the same order twice.
     const alreadySaved = orders.some(
       (item) => item.trackingToken === order.trackingToken
     );
@@ -37,10 +36,30 @@ function saveOrderForDevice(order) {
 }
 
 function Checkout() {
+  const location = useLocation();
+
   const { language } = useLanguage();
   const { cartItems, cartTotal, clearCart } = useCart();
 
   const isArabic = language === "ar";
+
+  // Direct purchase item sent from ProductDetails using Buy Now.
+  const buyNowItem = location.state?.buyNowItem || null;
+
+  // If Buy Now was used, checkout only that product.
+  // Otherwise, checkout the normal cart.
+  const checkoutItems = buyNowItem
+    ? [buyNowItem]
+    : cartItems;
+
+  // Calculate the direct purchase total separately.
+  const checkoutTotal = buyNowItem
+    ? Number(
+        buyNowItem.selectedVariant?.price ??
+        buyNowItem.price ??
+        0
+      ) * (buyNowItem.quantity || 1)
+    : cartTotal;
 
   const [formData, setFormData] = useState({
     customerName: "",
@@ -64,7 +83,9 @@ function Checkout() {
     phone: isArabic ? "رقم الهاتف" : "Phone Number",
     address: isArabic ? "عنوان التوصيل" : "Delivery Address",
     city: isArabic ? "المدينة" : "City",
-    notes: isArabic ? "ملاحظات إضافية (اختياري)" : "Additional Notes (Optional)",
+    notes: isArabic
+      ? "ملاحظات إضافية (اختياري)"
+      : "Additional Notes (Optional)",
     payment: isArabic ? "طريقة الدفع" : "Payment Method",
     whish: isArabic ? "تحويل Whish" : "Whish Transfer",
     cod: isArabic ? "الدفع عند الاستلام" : "Cash on Delivery",
@@ -209,7 +230,7 @@ function Checkout() {
     setError("");
     setSuccess("");
 
-    if (cartItems.length === 0) {
+    if (checkoutItems.length === 0) {
       setError(text.empty);
       return;
     }
@@ -228,10 +249,10 @@ function Checkout() {
     let orderWasCreated = false;
 
     try {
-      const items = cartItems.map((item) => {
+      const items = checkoutItems.map((item) => {
         const orderItem = {
           product_id: item.id,
-          quantity: item.quantity,
+          quantity: item.quantity || 1,
         };
 
         if (item.variant_id != null) {
@@ -268,8 +289,6 @@ function Checkout() {
         throw new Error("Tracking token was not returned.");
       }
 
-      // Save the order automatically on this device.
-      // This also works if Whish receipt upload fails.
       saveOrderForDevice({
         orderId: data.order_id,
         trackingToken: data.tracking_token,
@@ -281,7 +300,11 @@ function Checkout() {
 
       // Cash on Delivery.
       if (formData.paymentMethod === "cod") {
-        clearCart();
+        // Do not clear the cart when using Buy Now.
+        if (!buyNowItem) {
+          clearCart();
+        }
+
         setSuccess(text.success);
         return;
       }
@@ -305,7 +328,11 @@ function Checkout() {
         receiptFile
       );
 
-      clearCart();
+      // Keep the existing cart untouched for direct purchases.
+      if (!buyNowItem) {
+        clearCart();
+      }
+
       setPendingReceipt(null);
       setReceiptFile(null);
       setSuccess(text.receiptSuccess);
@@ -349,7 +376,11 @@ function Checkout() {
       );
 
       setTrackingToken(pendingReceipt.trackingToken);
-      clearCart();
+
+      if (!buyNowItem) {
+        clearCart();
+      }
+
       setPendingReceipt(null);
       setReceiptFile(null);
       setSuccess(text.receiptSuccess);
@@ -400,7 +431,7 @@ function Checkout() {
     );
   }
 
-  if (cartItems.length === 0 && !pendingReceipt) {
+  if (checkoutItems.length === 0 && !pendingReceipt) {
     return (
       <div className="checkout-page">
         <div className="checkout-success">
@@ -561,7 +592,7 @@ function Checkout() {
                 {new Intl.NumberFormat("en-US", {
                   style: "currency",
                   currency: "USD",
-                }).format(cartTotal)}
+                }).format(checkoutTotal)}
               </strong>
             </div>
 

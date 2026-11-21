@@ -1,0 +1,242 @@
+
+.overview-page {
+  width: 100%;
+}
+
+.overview-welcome {
+  min-height: 190px;
+  background: linear-gradient(115deg, #641e32, #8b354b);
+  color: white;
+  border-radius: 17px;
+  padding: 30px 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+
+.overview-eyebrow {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #eed5de;
+  font-weight: 700;
+}
+
+.overview-welcome h2 {
+  font-size: 27px;
+  margin: 13px 0 8px;
+  color: white;
+}
+
+.overview-welcome p {
+  color: #f1dfe5;
+  font-size: 13px;
+  margin: 0;
+}
+
+.welcome-decoration {
+  width: 125px;
+  height: 125px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.overview-section-heading {
+  margin-bottom: 17px;
+}
+
+.overview-section-heading h2 {
+  font-size: 19px;
+  color: #641e32;
+  margin: 0 0 5px;
+}
+
+.overview-section-heading p {
+  font-size: 12px;
+  color: #8b7b86;
+  margin: 0;
+}
+
+.overview-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 35px;
+}
+
+.overview-stat-card {
+  background: white;
+  border: 1px solid #e9e1e7;
+  border-radius: 14px;
+  padding: 22px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.overview-stat-card:hover {
+  transform: translateY(-4px);
+  border-color: #8b354b;
+  box-shadow: 0 9px 25px rgba(100, 30, 50, 0.09);
+}
+
+.stat-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.stat-card-icon {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #eaf3fa;
+  font-size: 21px;
+}
+
+.stat-card-arrow {
+  color: #8b354b;
+  font-size: 18px;
+}
+
+.overview-stat-card > p {
+  color: #81727c;
+  font-size: 12px;
+  margin: 0 0 7px;
+}
+
+.overview-stat-card h3 {
+  color: #641e32;
+  font-size: 29px;
+  margin: 0 0 7px;
+}
+
+.stat-card-description {
+  color: #9a8e96;
+  font-size: 11px;
+}
+
+.quick-heading {
+  margin-top: 5px;
+}
+
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.quick-action-card {
+  background: white;
+  border: 1px solid #e9e1e7;
+  border-radius: 13px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.quick-action-card:hover {
+  border-color: #8b354b;
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.quick-action-card > span:first-child {
+  width: 43px;
+  height: 43px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: #eaf3fa;
+  font-size: 19px;
+  flex-shrink: 0;
+}
+
+.quick-action-card div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.quick-action-card strong {
+  color: #641e32;
+  font-size: 12px;
+}
+
+.quick-action-card small {
+  color: #93838d;
+  font-size: 10px;
+}
+
+.quick-action-arrow {
+  color: #8b354b;
+  font-size: 20px;
+}
+
+.overview-error {
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: #fff0f2;
+  color: #8b354b;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 900px) {
+  .overview-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .overview-welcome {
+    min-height: 155px;
+    padding: 23px 20px;
+  }
+
+  .overview-welcome h2 {
+    font-size: 21px;
+  }
+
+  .overview-welcome p {
+    max-width: 230px;
+    line-height: 1.6;
+  }
+
+  .welcome-decoration {
+    width: 65px;
+    height: 65px;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .overview-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .overview-stat-card {
+    padding: 17px;
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: 1fr;
+  }
+}

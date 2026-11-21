@@ -10,13 +10,14 @@ function ProtectedAdminRoute({ children }) {
   useEffect(() => {
     let cancelled = false;
 
-    async function loadAdmin() {
+    async function checkAdmin() {
       try {
         const {
           data: { user },
+          error: userError,
         } = await supabase.auth.getUser();
 
-        if (!user) {
+        if (userError || !user) {
           if (!cancelled) setLoading(false);
           return;
         }
@@ -29,19 +30,15 @@ function ProtectedAdminRoute({ children }) {
 
         if (cancelled) return;
 
-        if (!error && profile?.role === "admin") {
-          setIsAdmin(true);
-        }
+        setIsAdmin(!error && profile?.role === "admin");
       } catch (error) {
         console.error("ADMIN CHECK ERROR:", error);
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
     }
 
-    loadAdmin();
+    checkAdmin();
 
     return () => {
       cancelled = true;
@@ -49,11 +46,7 @@ function ProtectedAdminRoute({ children }) {
   }, []);
 
   if (loading) {
-    return (
-      <div style={{ padding: "40px", textAlign: "center" }}>
-        Loading...
-      </div>
-    );
+    return <div className="admin-loading">Loading...</div>;
   }
 
   if (!isAdmin) {

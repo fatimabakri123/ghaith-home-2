@@ -19,11 +19,12 @@ function Home() {
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [loadingProducts, setLoadingProducts] = useState(true);
 
+  const isArabic = language === "ar";
+
   useEffect(() => {
     let cancelled = false;
 
     async function loadHomeData() {
-      // Fetch categories and products together
       const [categoriesResult, productsResult] = await Promise.all([
         supabase
           .from("categories")
@@ -37,29 +38,19 @@ function Home() {
 
       if (cancelled) return;
 
-      // Handle categories
       if (categoriesResult.error) {
-        console.error(
-          "Customer categories error:",
-          categoriesResult.error
-        );
+        console.error("Customer categories error:", categoriesResult.error);
         setCategories([]);
       } else {
-        console.log("Customer categories:", categoriesResult.data);
         setCategories(categoriesResult.data || []);
       }
 
       setLoadingCategories(false);
 
-      // Handle products
       if (productsResult.error) {
-        console.error(
-          "Customer products error:",
-          productsResult.error
-        );
+        console.error("Customer products error:", productsResult.error);
         setProducts([]);
       } else {
-        console.log("All products from Supabase:", productsResult.data);
         setProducts(productsResult.data || []);
       }
 
@@ -82,7 +73,6 @@ function Home() {
     };
   }, []);
 
-  // Format category data for CategoryCard
   function formatCategory(category) {
     return {
       ...category,
@@ -95,13 +85,63 @@ function Home() {
     };
   }
 
-  const isArabic = language === "ar";
+  const aboutContent = {
+    en: {
+      eyebrow: "OUR STORY",
+      title: "A Beautiful Home Starts with the Right Details",
+      description:
+        "At Ghaith Home, we believe every home deserves beauty, comfort, and elegance. That's why we carefully select home essentials and special pieces to make your everyday spaces feel more beautiful.",
+      button: "Discover Our Story",
+      decoration: "YOUR HOME, OUR PASSION",
+    },
+    ar: {
+      eyebrow: "قصتنا",
+      title: "كل بيت جميل بيبدأ بالتفاصيل الصح",
+      description:
+        "في غيث هوم، منؤمن إن كل بيت بيستحق الجمال والراحة والأناقة. كرمال هيك، منختار بعناية كل ما يحتاجه بيتك من أدوات منزلية وقطع مميزة لتكون كل زاوية فيه أجمل.",
+      button: "اكتشف قصتنا",
+      decoration: "بيتك، شغفنا",
+    },
+  };
+
+  const about = isArabic ? aboutContent.ar : aboutContent.en;
 
   return (
     <main>
       {/* Hero Section */}
       <section id="home">
         <Hero />
+      </section>
+
+      {/* About Ghaith Home Preview */}
+      <section
+        className={`home-about-preview ${isArabic ? "about-preview-rtl" : ""}`}
+        dir={isArabic ? "rtl" : "ltr"}
+      >
+        <div className="home-about-decoration">
+          
+         <div className="home-about-image">
+  <img
+    src="/image/ghaith-about.png"
+    alt="Ghaith Home interior"
+  />
+</div>
+        </div>
+
+        <div className="home-about-content">
+          <span className="home-about-eyebrow">
+            {about.eyebrow}
+          </span>
+
+          <h2>{about.title}</h2>
+
+          <p>{about.description}</p>
+
+          <Link to="/about" className="home-about-button">
+            {about.button}
+            <span>{isArabic ? "←" : "→"}</span>
+          </Link>
+        </div>
       </section>
 
       {/* Categories Section */}
@@ -113,15 +153,11 @@ function Home() {
 
         {loadingCategories ? (
           <p className="section-message">
-            {isArabic
-              ? "جاري تحميل الأقسام..."
-              : "Loading categories..."}
+            {isArabic ? "جاري تحميل الأقسام..." : "Loading categories..."}
           </p>
         ) : categories.length === 0 ? (
           <p className="section-message">
-            {isArabic
-              ? "لا توجد أقسام متاحة."
-              : "No categories available."}
+            {isArabic ? "لا توجد أقسام متاحة." : "No categories available."}
           </p>
         ) : (
           <div className="categories-grid">
@@ -139,23 +175,16 @@ function Home() {
       <section id="products" className="featured-products-section">
         <SectionTitle
           title={t.products?.title || "Featured Products"}
-          subtitle={
-            t.products?.subtitle || "Discover our latest products"
-          }
+          subtitle={t.products?.subtitle || "Discover our latest products"}
         />
 
         {loadingProducts ? (
           <p className="section-message">
-            {isArabic
-              ? "جاري تحميل المنتجات..."
-              : "Loading products..."}
+            {isArabic ? "جاري تحميل المنتجات..." : "Loading products..."}
           </p>
         ) : products.length === 0 ? (
           <p className="section-message">
-            {isArabic
-              ? "لا توجد منتجات متاحة."
-              : "No products available."
-          }
+            {isArabic ? "لا توجد منتجات متاحة." : "No products available."}
           </p>
         ) : (
           <div className="products-grid">
