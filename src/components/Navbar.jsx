@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../context/useLanguage";
@@ -19,7 +19,6 @@ function Navbar() {
 
   const contactRef = useRef(null);
 
-  // CHECK IF CURRENT USER IS ADMIN
   useEffect(() => {
     let cancelled = false;
 
@@ -46,26 +45,19 @@ function Navbar() {
         }
       } catch (error) {
         console.error("NAVBAR ADMIN CHECK ERROR:", error);
-
-        if (!cancelled) {
-          setIsAdmin(false);
-        }
+        if (!cancelled) setIsAdmin(false);
       }
     }
 
     checkAdmin();
 
-    // LISTEN FOR LOGIN AND LOGOUT
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
         setIsAdmin(false);
       } else {
-        // Run after the auth callback finishes
-        Promise.resolve().then(() => {
-          checkAdmin();
-        });
+        Promise.resolve().then(checkAdmin);
       }
     });
 
@@ -85,7 +77,6 @@ function Navbar() {
     setContactOpen((prev) => !prev);
   }
 
-  // CLOSE CONTACT DROPDOWN WHEN CLICKING OUTSIDE
   useEffect(() => {
     function handleClickOutside(event) {
       if (
@@ -103,13 +94,10 @@ function Navbar() {
     };
   }, []);
 
-  // CLOSE MENU WHEN ESCAPE IS PRESSED
   useEffect(() => {
     function handleEscape(event) {
       if (event.key === "Escape") {
-        setMenuOpen(false);
-        setContactOpen(false);
-        setMobileContactOpen(false);
+        closeMenu();
       }
     }
 
@@ -120,7 +108,6 @@ function Navbar() {
     };
   }, []);
 
-  // PREVENT BODY SCROLL WHEN MOBILE MENU IS OPEN
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
 
@@ -128,6 +115,12 @@ function Navbar() {
       document.body.style.overflow = "";
     };
   }, [menuOpen]);
+
+  const ownerLabel = isAdmin
+    ? language === "ar" ? "لوحة المالك" : "Owner Dashboard"
+    : language === "ar" ? "دخول المالك" : "Owner Login";
+
+  const ownerPath = isAdmin ? "/admin" : "/admin/login";
 
   return (
     <nav
@@ -141,6 +134,7 @@ function Navbar() {
           to="/home"
           className="logo"
           onClick={closeMenu}
+          aria-label="Ghaith Home"
         >
           <img
             src="/image/logo.png"
@@ -152,18 +146,15 @@ function Navbar() {
         {/* DESKTOP NAVIGATION */}
         <div className="nav-links">
 
-          {/* OWNER DASHBOARD - ADMIN ONLY */}
-          {isAdmin && (
-            <Link
-              to="/admin"
-              className="owner-dashboard-link"
-              onClick={closeMenu}
-            >
-              {language === "ar"
-                ? "لوحة المالك"
-                : "Owner Dashboard"}
-            </Link>
-          )}
+          {/* OWNER LOGIN */}
+          <Link
+            to={ownerPath}
+            className="owner-login-link"
+            onClick={closeMenu}
+          >
+            <span className="owner-button-icon">✦</span>
+            {ownerLabel}
+          </Link>
 
           {/* MY ORDERS */}
           <Link to="/my-orders" onClick={closeMenu}>
@@ -182,8 +173,7 @@ function Navbar() {
 
           {/* CHECKLIST */}
           <Link to="/checklist" onClick={closeMenu}>
-            {t.nav.checklist}
-
+            <span>{t.nav.checklist}</span>
             {list.length > 0 && (
               <span className="desktop-list-count">
                 {list.length}
@@ -191,43 +181,33 @@ function Navbar() {
             )}
           </Link>
 
-          {/* DESKTOP CONTACT */}
-          <div
-            className="contact-wrapper"
-            ref={contactRef}
-          >
+          {/* CONTACT */}
+          <div className="contact-wrapper" ref={contactRef}>
             <button
               type="button"
-              className={`contact-btn ${
-                contactOpen ? "active" : ""
-              }`}
+              className={`contact-btn ${contactOpen ? "active" : ""}`}
               onClick={toggleContact}
+              aria-expanded={contactOpen}
             >
-              <span>Contact Us</span>
-
-              <span
-                className={`contact-chevron ${
-                  contactOpen ? "rotate" : ""
-                }`}
-              >
+              <span>
+                {language === "ar" ? "تواصل معنا" : "Contact Us"}
+              </span>
+              <span className={`contact-chevron ${contactOpen ? "rotate" : ""}`}>
                 ↓
               </span>
             </button>
 
             {contactOpen && (
               <div className="contact-dropdown">
-
                 <div className="contact-dropdown-header">
                   <span className="contact-small-label">
                     GET IN TOUCH
                   </span>
-
                   <span className="contact-title">
                     We'd love to hear from you.
                   </span>
                 </div>
 
-                {/* INSTAGRAM */}
                 <a
                   href="https://www.instagram.com/ghaith._.home/"
                   target="_blank"
@@ -235,21 +215,14 @@ function Navbar() {
                   className="contact-option"
                   onClick={() => setContactOpen(false)}
                 >
-                  <span className="contact-option-icon">
-                    ◎
-                  </span>
-
+                  <span className="contact-option-icon">◎</span>
                   <span className="contact-option-content">
                     <strong>Instagram</strong>
                     <small>@ghaith._.home</small>
                   </span>
-
-                  <span className="contact-option-arrow">
-                    ↗
-                  </span>
+                  <span className="contact-option-arrow">↗</span>
                 </a>
 
-                {/* WHATSAPP */}
                 <a
                   href="https://wa.me/96171523197"
                   target="_blank"
@@ -257,20 +230,13 @@ function Navbar() {
                   className="contact-option"
                   onClick={() => setContactOpen(false)}
                 >
-                  <span className="contact-option-icon">
-                    ◌
-                  </span>
-
+                  <span className="contact-option-icon">◌</span>
                   <span className="contact-option-content">
                     <strong>WhatsApp</strong>
                     <small>+961 71 523 197</small>
                   </span>
-
-                  <span className="contact-option-arrow">
-                    ↗
-                  </span>
+                  <span className="contact-option-arrow">↗</span>
                 </a>
-
               </div>
             )}
           </div>
@@ -285,10 +251,7 @@ function Navbar() {
             className="language-btn"
             onClick={toggleLanguage}
           >
-            <span className="language-symbol">
-              ◎
-            </span>
-
+            <span className="language-symbol">◎</span>
             <span>
               {language === "en" ? "العربية" : "English"}
             </span>
@@ -301,10 +264,7 @@ function Navbar() {
             onClick={closeMenu}
             aria-label="Shopping Cart"
           >
-            <span className="shopping-cart-icon">
-              🛒
-            </span>
-
+            <span className="shopping-cart-icon">🛒</span>
             {cartCount > 0 && (
               <span className="shopping-cart-count">
                 {cartCount}
@@ -319,14 +279,9 @@ function Navbar() {
             onClick={closeMenu}
             aria-label="Bridal list"
           >
-            <span className="cart-icon">
-              ♡
-            </span>
-
+            <span className="cart-icon">♡</span>
             {list.length > 0 && (
-              <span className="cart-count">
-                {list.length}
-              </span>
+              <span className="cart-count">{list.length}</span>
             )}
           </Link>
 
@@ -341,120 +296,79 @@ function Navbar() {
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
           >
-            <span
-              className={
-                menuOpen
-                  ? "menu-icon close-icon"
-                  : "menu-icon"
-              }
-            >
+            <span className={menuOpen ? "menu-icon close-icon" : "menu-icon"}>
               {menuOpen ? "×" : "☰"}
             </span>
           </button>
-
         </div>
       </div>
 
       {/* MOBILE MENU */}
-      <div
-        className={`mobile-menu ${
-          menuOpen ? "open" : ""
-        }`}
-      >
+      <div className={`mobile-menu ${menuOpen ? "open" : ""}`}>
 
-        {/* OWNER DASHBOARD - ADMIN ONLY */}
-        {isAdmin && (
-          <Link to="/admin" onClick={closeMenu}>
-            <span>
-              {language === "ar"
-                ? "لوحة المالك"
-                : "Owner Dashboard"}
-            </span>
-
-            <span className="mobile-arrow">→</span>
-          </Link>
-        )}
-
-        {/* MY ORDERS */}
-        <Link to="/my-orders" onClick={closeMenu}>
-          <span>
-            {language === "ar" ? "طلباتي" : "My Orders"}
-          </span>
-
+        <Link
+          to={ownerPath}
+          className="mobile-owner-link"
+          onClick={closeMenu}
+        >
+          <span>{ownerLabel}</span>
           <span className="mobile-arrow">→</span>
         </Link>
 
-        {/* HOME */}
+        <Link to="/my-orders" onClick={closeMenu}>
+          <span>{language === "ar" ? "طلباتي" : "My Orders"}</span>
+          <span className="mobile-arrow">→</span>
+        </Link>
+
         <Link to="/home" onClick={closeMenu}>
           <span>{t.nav.home}</span>
           <span className="mobile-arrow">→</span>
         </Link>
 
-        {/* CATEGORIES */}
         <Link to="/categories" onClick={closeMenu}>
           <span>{t.nav.categories}</span>
           <span className="mobile-arrow">→</span>
         </Link>
 
-        {/* CHECKLIST */}
         <Link to="/checklist" onClick={closeMenu}>
           <span className="mobile-checklist-name">
             {t.nav.checklist}
-
             {list.length > 0 && (
-              <span className="mobile-list-count">
-                {list.length}
-              </span>
+              <span className="mobile-list-count">{list.length}</span>
             )}
           </span>
-
           <span className="mobile-arrow">→</span>
         </Link>
 
-        {/* MOBILE SHOPPING CART */}
         <Link
           to="/cart"
           className="mobile-cart-link"
           onClick={closeMenu}
         >
           <span>
-            {language === "ar"
-              ? "سلة التسوق"
-              : "Shopping Cart"}
-
+            {language === "ar" ? "سلة التسوق" : "Shopping Cart"}
             {cartCount > 0 && (
-              <span className="mobile-cart-count">
-                {cartCount}
-              </span>
+              <span className="mobile-cart-count">{cartCount}</span>
             )}
           </span>
-
           <span className="mobile-arrow">→</span>
         </Link>
 
         {/* MOBILE CONTACT */}
         <div className="mobile-contact-section">
-
           <button
             type="button"
             className="mobile-contact-btn"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setMobileContactOpen((prev) => !prev);
-            }}
+            onClick={() => setMobileContactOpen((prev) => !prev)}
           >
-            <span>Contact Us</span>
-
-            <span className="mobile-contact-chevron">
-              {mobileContactOpen ? "↑" : "↓"}
+            <span>
+              {language === "ar" ? "تواصل معنا" : "Contact Us"}
             </span>
+            <span>{mobileContactOpen ? "↑" : "↓"}</span>
           </button>
 
           {mobileContactOpen && (
             <div className="mobile-contact-options">
-
-              {/* INSTAGRAM */}
               <a
                 href="https://www.instagram.com/ghaith._.home/"
                 target="_blank"
@@ -462,20 +376,11 @@ function Navbar() {
                 className="mobile-contact-option"
                 onClick={closeMenu}
               >
-                <span className="mobile-contact-icon">
-                  ◎
-                </span>
-
-                <span className="mobile-contact-name">
-                  Instagram
-                </span>
-
-                <span className="mobile-contact-arrow">
-                  ↗
-                </span>
+                <span>◎</span>
+                <span className="mobile-contact-name">Instagram</span>
+                <span>↗</span>
               </a>
 
-              {/* WHATSAPP */}
               <a
                 href="https://wa.me/96171523197"
                 target="_blank"
@@ -483,22 +388,12 @@ function Navbar() {
                 className="mobile-contact-option"
                 onClick={closeMenu}
               >
-                <span className="mobile-contact-icon">
-                  ◌
-                </span>
-
-                <span className="mobile-contact-name">
-                  WhatsApp
-                </span>
-
-                <span className="mobile-contact-arrow">
-                  ↗
-                </span>
+                <span>◌</span>
+                <span className="mobile-contact-name">WhatsApp</span>
+                <span>↗</span>
               </a>
-
             </div>
           )}
-
         </div>
 
         {/* MOBILE LANGUAGE */}
@@ -510,13 +405,9 @@ function Navbar() {
             closeMenu();
           }}
         >
-          <span>
-            {language === "en" ? "العربية" : "English"}
-          </span>
-
+          <span>{language === "en" ? "العربية" : "English"}</span>
           <span>◎</span>
         </button>
-
       </div>
     </nav>
   );

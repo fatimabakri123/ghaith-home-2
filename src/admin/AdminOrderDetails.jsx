@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useLanguage } from "../context/useLanguage";
@@ -62,8 +62,9 @@ async function getOrder(orderId) {
   return data;
 }
 
-function AdminOrderDetails() {
-  const { orderId } = useParams();
+function AdminOrderDetails({ selectedOrderId }) {
+  const { orderId: routeOrderId } = useParams();
+  const orderId = selectedOrderId || routeOrderId;
   const { language } = useLanguage();
   const isArabic = language === "ar";
 
@@ -103,7 +104,7 @@ function AdminOrderDetails() {
         if (!cancelled) {
           setError(
             isArabic
-              ? "تعذّر تحميل تفاصيل الطلب."
+              ? "ØªØ¹Ø°Ù‘Ø± ØªØ­Ù…ÙŠÙ„ ØªÙØ§ØµÙŠÙ„ Ø§Ù„Ø·Ù„Ø¨."
               : "Could not load order details."
           );
         }
@@ -139,14 +140,14 @@ function AdminOrderDetails() {
 
   function getStatusLabel(status) {
     const labels = {
-      pending: isArabic ? "قيد الانتظار" : "Pending",
-      confirmed: isArabic ? "تم التأكيد" : "Confirmed",
-      preparing: isArabic ? "قيد التجهيز" : "Preparing",
+      pending: isArabic ? "Ù‚ÙŠØ¯ Ø§Ù„Ø§Ù†ØªØ¸Ø§Ø±" : "Pending",
+      confirmed: isArabic ? "ØªÙ… Ø§Ù„ØªØ£ÙƒÙŠØ¯" : "Confirmed",
+      preparing: isArabic ? "Ù‚ÙŠØ¯ Ø§Ù„ØªØ¬Ù‡ÙŠØ²" : "Preparing",
       out_for_delivery: isArabic
-        ? "في طريقه للتوصيل"
+        ? "ÙÙŠ Ø·Ø±ÙŠÙ‚Ù‡ Ù„Ù„ØªÙˆØµÙŠÙ„"
         : "Out for delivery",
-      delivered: isArabic ? "تم التوصيل" : "Delivered",
-      cancelled: isArabic ? "ملغي" : "Cancelled",
+      delivered: isArabic ? "ØªÙ… Ø§Ù„ØªÙˆØµÙŠÙ„" : "Delivered",
+      cancelled: isArabic ? "Ù…Ù„ØºÙŠ" : "Cancelled",
     };
 
     return labels[status] || status || "-";
@@ -155,18 +156,18 @@ function AdminOrderDetails() {
   function getPaymentStatusLabel(status) {
     const labels = {
       awaiting_receipt: isArabic
-        ? "بانتظار الإيصال"
+        ? "Ø¨Ø§Ù†ØªØ¸Ø§Ø± Ø§Ù„Ø¥ÙŠØµØ§Ù„"
         : "Awaiting receipt",
       receipt_submitted: isArabic
-        ? "تم إرسال الإيصال"
+        ? "ØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø¥ÙŠØµØ§Ù„"
         : "Receipt submitted",
       under_review: isArabic
-        ? "قيد المراجعة"
+        ? "Ù‚ÙŠØ¯ Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©"
         : "Under review",
-      paid: isArabic ? "مدفوع" : "Paid",
-      rejected: isArabic ? "مرفوض" : "Rejected",
-      unpaid: isArabic ? "غير مدفوع" : "Unpaid",
-      pending: isArabic ? "قيد الانتظار" : "Pending",
+      paid: isArabic ? "Ù…Ø¯ÙÙˆØ¹" : "Paid",
+      rejected: isArabic ? "Ù…Ø±ÙÙˆØ¶" : "Rejected",
+      unpaid: isArabic ? "ØºÙŠØ± Ù…Ø¯ÙÙˆØ¹" : "Unpaid",
+      pending: isArabic ? "Ù‚ÙŠØ¯ Ø§Ù„Ø§Ù†ØªØ¸Ø§Ø±" : "Pending",
     };
 
     return labels[status] || status || "-";
@@ -176,7 +177,7 @@ function AdminOrderDetails() {
     if (method === "whish") return "Whish";
 
     if (method === "cod") {
-      return isArabic ? "الدفع عند الاستلام" : "Cash on Delivery";
+      return isArabic ? "Ø§Ù„Ø¯ÙØ¹ Ø¹Ù†Ø¯ Ø§Ù„Ø§Ø³ØªÙ„Ø§Ù…" : "Cash on Delivery";
     }
 
     return method || "-";
@@ -206,7 +207,7 @@ function AdminOrderDetails() {
 
       setNotice(
         isArabic
-          ? "تم تحديث الطلب بنجاح."
+          ? "ØªÙ… ØªØ­Ø¯ÙŠØ« Ø§Ù„Ø·Ù„Ø¨ Ø¨Ù†Ø¬Ø§Ø­."
           : "Order updated successfully."
       );
     } catch (err) {
@@ -214,7 +215,7 @@ function AdminOrderDetails() {
 
       setError(
         isArabic
-          ? "فشل تحديث الحالة. تأكدي من صلاحيات الأدمن."
+          ? "ÙØ´Ù„ ØªØ­Ø¯ÙŠØ« Ø§Ù„Ø­Ø§Ù„Ø©. ØªØ£ÙƒØ¯ÙŠ Ù…Ù† ØµÙ„Ø§Ø­ÙŠØ§Øª Ø§Ù„Ø£Ø¯Ù…Ù†."
           : "Could not update the status. Check admin permissions."
       );
     } finally {
@@ -251,7 +252,7 @@ function AdminOrderDetails() {
 
       setNotice(
         isArabic
-          ? "تم حفظ معلومات التوصيل بنجاح."
+          ? "ØªÙ… Ø­ÙØ¸ Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ø§Ù„ØªÙˆØµÙŠÙ„ Ø¨Ù†Ø¬Ø§Ø­."
           : "Delivery information saved successfully."
       );
     } catch (err) {
@@ -259,7 +260,7 @@ function AdminOrderDetails() {
 
       setError(
         isArabic
-          ? "تعذّر حفظ معلومات التوصيل."
+          ? "ØªØ¹Ø°Ù‘Ø± Ø­ÙØ¸ Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ø§Ù„ØªÙˆØµÙŠÙ„."
           : "Could not save delivery information."
       );
     } finally {
@@ -283,7 +284,7 @@ function AdminOrderDetails() {
 
       alert(
         isArabic
-          ? "تعذّر فتح الإيصال."
+          ? "ØªØ¹Ø°Ù‘Ø± ÙØªØ­ Ø§Ù„Ø¥ÙŠØµØ§Ù„."
           : "Could not open receipt."
       );
     }
@@ -328,7 +329,7 @@ function AdminOrderDetails() {
       <div className="admin-orders-page">
         <p>
           {isArabic
-            ? "جاري تحميل تفاصيل الطلب..."
+            ? "Ø¬Ø§Ø±ÙŠ ØªØ­Ù…ÙŠÙ„ ØªÙØ§ØµÙŠÙ„ Ø§Ù„Ø·Ù„Ø¨..."
             : "Loading order details..."}
         </p>
       </div>
@@ -339,12 +340,12 @@ function AdminOrderDetails() {
     return (
       <div className="admin-orders-page">
         <Link to="/admin/orders" className="admin-order-back">
-          ← {isArabic ? "العودة إلى الطلبات" : "Back to Orders"}
+          â† {isArabic ? "Ø§Ù„Ø¹ÙˆØ¯Ø© Ø¥Ù„Ù‰ Ø§Ù„Ø·Ù„Ø¨Ø§Øª" : "Back to Orders"}
         </Link>
 
         <div className="admin-orders-error">
           {error ||
-            (isArabic ? "الطلب غير موجود." : "Order not found.")}
+            (isArabic ? "Ø§Ù„Ø·Ù„Ø¨ ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯." : "Order not found.")}
         </div>
       </div>
     );
@@ -353,13 +354,13 @@ function AdminOrderDetails() {
   return (
     <div className="admin-orders-page">
       <Link to="/admin/orders" className="admin-order-back">
-        ← {isArabic ? "العودة إلى الطلبات" : "Back to Orders"}
+        â† {isArabic ? "Ø§Ù„Ø¹ÙˆØ¯Ø© Ø¥Ù„Ù‰ Ø§Ù„Ø·Ù„Ø¨Ø§Øª" : "Back to Orders"}
       </Link>
 
       <div className="admin-orders-header">
         <div>
           <h1>
-            {isArabic ? "طلب رقم" : "Order"} #{order.id}
+            {isArabic ? "Ø·Ù„Ø¨ Ø±Ù‚Ù…" : "Order"} #{order.id}
           </h1>
           <p>{formatDate(order.created_at)}</p>
         </div>
@@ -382,12 +383,12 @@ function AdminOrderDetails() {
       {/* ORDER STATUS */}
       <div className="admin-order-section">
         <h4>
-          {isArabic ? "حالة الطلب" : "Order Status"}
+          {isArabic ? "Ø­Ø§Ù„Ø© Ø§Ù„Ø·Ù„Ø¨" : "Order Status"}
         </h4>
 
         <div className="admin-order-status-control">
           <label htmlFor="order-status">
-            {isArabic ? "تحديث الحالة:" : "Update Status:"}
+            {isArabic ? "ØªØ­Ø¯ÙŠØ« Ø§Ù„Ø­Ø§Ù„Ø©:" : "Update Status:"}
           </label>
 
           <select
@@ -413,7 +414,7 @@ function AdminOrderDetails() {
           </select>
 
           {savingField === "status" && (
-            <small>{isArabic ? "جاري الحفظ..." : "Saving..."}</small>
+            <small>{isArabic ? "Ø¬Ø§Ø±ÙŠ Ø§Ù„Ø­ÙØ¸..." : "Saving..."}</small>
           )}
         </div>
       </div>
@@ -421,32 +422,32 @@ function AdminOrderDetails() {
       {/* CUSTOMER INFORMATION */}
       <div className="admin-order-section">
         <h4>
-          {isArabic ? "معلومات الزبون" : "Customer Information"}
+          {isArabic ? "Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ø§Ù„Ø²Ø¨ÙˆÙ†" : "Customer Information"}
         </h4>
 
         <p>
-          <strong>{isArabic ? "الاسم:" : "Name:"}</strong>{" "}
+          <strong>{isArabic ? "Ø§Ù„Ø§Ø³Ù…:" : "Name:"}</strong>{" "}
           {order.customer_name}
         </p>
 
         <p>
-          <strong>{isArabic ? "رقم الهاتف:" : "Phone:"}</strong>{" "}
+          <strong>{isArabic ? "Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ:" : "Phone:"}</strong>{" "}
           {order.customer_phone}
         </p>
 
         <p>
-          <strong>{isArabic ? "المدينة:" : "City:"}</strong>{" "}
+          <strong>{isArabic ? "Ø§Ù„Ù…Ø¯ÙŠÙ†Ø©:" : "City:"}</strong>{" "}
           {order.city || "-"}
         </p>
 
         <p>
-          <strong>{isArabic ? "العنوان:" : "Address:"}</strong>{" "}
+          <strong>{isArabic ? "Ø§Ù„Ø¹Ù†ÙˆØ§Ù†:" : "Address:"}</strong>{" "}
           {order.delivery_address || "-"}
         </p>
 
         {order.customer_notes && (
           <p>
-            <strong>{isArabic ? "ملاحظات:" : "Notes:"}</strong>{" "}
+            <strong>{isArabic ? "Ù…Ù„Ø§Ø­Ø¸Ø§Øª:" : "Notes:"}</strong>{" "}
             {order.customer_notes}
           </p>
         )}
@@ -455,7 +456,7 @@ function AdminOrderDetails() {
       {/* ORDER ITEMS */}
       <div className="admin-order-section">
         <h4>
-          {isArabic ? "المنتجات المطلوبة" : "Ordered Products"}
+          {isArabic ? "Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª Ø§Ù„Ù…Ø·Ù„ÙˆØ¨Ø©" : "Ordered Products"}
         </h4>
 
         <div className="admin-order-items">
@@ -468,7 +469,7 @@ function AdminOrderDetails() {
                 />
               ) : (
                 <div className="admin-order-no-image">
-                  {isArabic ? "لا توجد صورة" : "No Image"}
+                  {isArabic ? "Ù„Ø§ ØªÙˆØ¬Ø¯ ØµÙˆØ±Ø©" : "No Image"}
                 </div>
               )}
 
@@ -478,7 +479,7 @@ function AdminOrderDetails() {
                 <p>{formatPrice(item.price, order.currency)}</p>
 
                 <span>
-                  {isArabic ? "الكمية:" : "Quantity:"}{" "}
+                  {isArabic ? "Ø§Ù„ÙƒÙ…ÙŠØ©:" : "Quantity:"}{" "}
                   {item.quantity}
                 </span>
 
@@ -499,19 +500,19 @@ function AdminOrderDetails() {
       {/* PAYMENT */}
       <div className="admin-order-section">
         <h4>
-          {isArabic ? "معلومات الدفع" : "Payment Information"}
+          {isArabic ? "Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ø§Ù„Ø¯ÙØ¹" : "Payment Information"}
         </h4>
 
         <p>
           <strong>
-            {isArabic ? "طريقة الدفع:" : "Payment Method:"}
+            {isArabic ? "Ø·Ø±ÙŠÙ‚Ø© Ø§Ù„Ø¯ÙØ¹:" : "Payment Method:"}
           </strong>{" "}
           {getPaymentMethod(order.payment_method)}
         </p>
 
         <div className="admin-order-status-control">
           <label htmlFor="payment-status">
-            {isArabic ? "حالة الدفع:" : "Payment Status:"}
+            {isArabic ? "Ø­Ø§Ù„Ø© Ø§Ù„Ø¯ÙØ¹:" : "Payment Status:"}
           </label>
 
           <select
@@ -537,7 +538,7 @@ function AdminOrderDetails() {
           </select>
 
           {savingField === "payment_status" && (
-            <small>{isArabic ? "جاري الحفظ..." : "Saving..."}</small>
+            <small>{isArabic ? "Ø¬Ø§Ø±ÙŠ Ø§Ù„Ø­ÙØ¸..." : "Saving..."}</small>
           )}
         </div>
 
@@ -545,12 +546,12 @@ function AdminOrderDetails() {
           <div className="admin-order-receipt">
             {order.receipt_path ? (
               <button type="button" onClick={openReceipt}>
-                {isArabic ? "عرض إيصال Whish" : "View Whish Receipt"}
+                {isArabic ? "Ø¹Ø±Ø¶ Ø¥ÙŠØµØ§Ù„ Whish" : "View Whish Receipt"}
               </button>
             ) : (
               <span>
                 {isArabic
-                  ? "لم يتم إرسال الإيصال بعد"
+                  ? "Ù„Ù… ÙŠØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø¥ÙŠØµØ§Ù„ Ø¨Ø¹Ø¯"
                   : "Receipt not submitted yet"}
               </span>
             )}
@@ -563,14 +564,14 @@ function AdminOrderDetails() {
         <div className="admin-order-tracking">
           <h4>
             {isArabic
-              ? "معلومات التوصيل والتتبّع"
+              ? "Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ø§Ù„ØªÙˆØµÙŠÙ„ ÙˆØ§Ù„ØªØªØ¨Ù‘Ø¹"
               : "Delivery & Tracking Information"}
           </h4>
 
           <div className="admin-order-tracking-field">
             <label htmlFor="delivery-date">
               {isArabic
-                ? "موعد التوصيل المتوقع:"
+                ? "Ù…ÙˆØ¹Ø¯ Ø§Ù„ØªÙˆØµÙŠÙ„ Ø§Ù„Ù…ØªÙˆÙ‚Ø¹:"
                 : "Estimated Delivery Date:"}
             </label>
 
@@ -589,7 +590,7 @@ function AdminOrderDetails() {
 
           <div className="admin-order-tracking-field">
             <label htmlFor="customer-message">
-              {isArabic ? "رسالة للزبون:" : "Message for Customer:"}
+              {isArabic ? "Ø±Ø³Ø§Ù„Ø© Ù„Ù„Ø²Ø¨ÙˆÙ†:" : "Message for Customer:"}
             </label>
 
             <textarea
@@ -604,7 +605,7 @@ function AdminOrderDetails() {
               }
               placeholder={
                 isArabic
-                  ? "مثلاً: طلبك قيد التجهيز، وسيتم توصيله قريباً."
+                  ? "Ù…Ø«Ù„Ø§Ù‹: Ø·Ù„Ø¨Ùƒ Ù‚ÙŠØ¯ Ø§Ù„ØªØ¬Ù‡ÙŠØ²ØŒ ÙˆØ³ÙŠØªÙ… ØªÙˆØµÙŠÙ„Ù‡ Ù‚Ø±ÙŠØ¨Ø§Ù‹."
                   : "Example: Your order is being prepared."
               }
             />
@@ -618,17 +619,17 @@ function AdminOrderDetails() {
           >
             {savingTracking
               ? isArabic
-                ? "جاري الحفظ..."
+                ? "Ø¬Ø§Ø±ÙŠ Ø§Ù„Ø­ÙØ¸..."
                 : "Saving..."
               : isArabic
-                ? "حفظ معلومات التتبّع"
+                ? "Ø­ÙØ¸ Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ø§Ù„ØªØªØ¨Ù‘Ø¹"
                 : "Save Tracking Information"}
           </button>
 
           {order.tracking_token && (
             <p className="admin-order-tracking-available">
               {isArabic
-                ? "رابط التتبّع الخاص بهذا الطلب جاهز."
+                ? "Ø±Ø§Ø¨Ø· Ø§Ù„ØªØªØ¨Ù‘Ø¹ Ø§Ù„Ø®Ø§Øµ Ø¨Ù‡Ø°Ø§ Ø§Ù„Ø·Ù„Ø¨ Ø¬Ø§Ù‡Ø²."
                 : "A tracking link is available for this order."}
             </p>
           )}
@@ -637,7 +638,7 @@ function AdminOrderDetails() {
 
       {/* TOTAL */}
       <div className="admin-order-total">
-        <span>{isArabic ? "المجموع" : "Total"}</span>
+        <span>{isArabic ? "Ø§Ù„Ù…Ø¬Ù…ÙˆØ¹" : "Total"}</span>
         <strong>
           {formatPrice(order.total, order.currency)}
         </strong>
@@ -647,3 +648,4 @@ function AdminOrderDetails() {
 }
 
 export default AdminOrderDetails;
+

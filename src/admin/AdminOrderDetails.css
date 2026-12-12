@@ -487,3 +487,23 @@
     font-size: 19px;
   }
 }
+
+/* ORDER DETAILS INSIDE THE ORDERS POPUP */
+.admin-order-modal-scroll .admin-orders-page {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 20px;
+  background: transparent;
+}
+
+.admin-order-modal-scroll .admin-order-back {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .admin-order-modal-scroll .admin-orders-page {
+    padding: 14px;
+  }
+}

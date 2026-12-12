@@ -1,8 +1,7 @@
-
-import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "../context/useLanguage";
 import { supabase } from "../lib/supabase";
+import AdminOrderDetails from "./AdminOrderDetails";
 import "./AdminOrders.css";
 
 const ORDER_STATUSES = [
@@ -22,13 +21,9 @@ function AdminOrders() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-
   const [statusFilter, setStatusFilter] = useState("all");
   const [cityFilter, setCityFilter] = useState("all");
-
-  // ==========================================
-  // FETCH ORDERS
-  // ==========================================
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
 
   async function getOrders() {
     const { data, error } = await supabase
@@ -37,13 +32,8 @@ function AdminOrders() {
       .order("created_at", { ascending: false });
 
     if (error) throw error;
-
     return data || [];
   }
-
-  // ==========================================
-  // INITIAL LOADING
-  // ==========================================
 
   useEffect(() => {
     let cancelled = false;
@@ -51,14 +41,12 @@ function AdminOrders() {
     async function loadOrders() {
       try {
         const data = await getOrders();
-
         if (!cancelled) {
           setOrders(data);
           setError("");
         }
       } catch (err) {
         console.error("FETCH ORDERS ERROR:", err);
-
         if (!cancelled) {
           setError(
             isArabic
@@ -67,22 +55,15 @@ function AdminOrders() {
           );
         }
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
     }
 
     loadOrders();
-
     return () => {
       cancelled = true;
     };
   }, [isArabic]);
-
-  // ==========================================
-  // REFRESH ORDERS
-  // ==========================================
 
   async function handleRefresh() {
     setRefreshing(true);
@@ -93,7 +74,6 @@ function AdminOrders() {
       setOrders(data);
     } catch (err) {
       console.error("REFRESH ORDERS ERROR:", err);
-
       setError(
         isArabic
           ? "تعذّر تحديث الطلبات."
@@ -104,88 +84,60 @@ function AdminOrders() {
     }
   }
 
-  // ==========================================
-  // GET UNIQUE CITIES
-  // ==========================================
+  const cities = useMemo(
+    () =>
+      [
+        ...new Set(
+          orders
+            .map((order) => order.city?.trim())
+            .filter(Boolean)
+        ),
+      ].sort((a, b) => a.localeCompare(b)),
+    [orders]
+  );
 
-  const cities = useMemo(() => {
-    return [
-      ...new Set(
-        orders
-          .map((order) => order.city?.trim())
-          .filter(Boolean)
-      ),
-    ].sort((a, b) => a.localeCompare(b));
-  }, [orders]);
+  const filteredOrders = useMemo(
+    () =>
+      orders.filter((order) => {
+        const currentStatus = order.status || "pending";
+        const matchesStatus =
+          statusFilter === "all" || currentStatus === statusFilter;
+        const matchesCity =
+          cityFilter === "all" || order.city?.trim() === cityFilter;
 
-  // ==========================================
-  // FILTER ORDERS
-  // ==========================================
+        return matchesStatus && matchesCity;
+      }),
+    [orders, statusFilter, cityFilter]
+  );
 
-  const filteredOrders = useMemo(() => {
-    return orders.filter((order) => {
-      const currentStatus = order.status || "pending";
-
-      const matchesStatus =
-        statusFilter === "all" ||
-        currentStatus === statusFilter;
-
-      const matchesCity =
-        cityFilter === "all" ||
-        order.city?.trim() === cityFilter;
-
-      return matchesStatus && matchesCity;
-    });
-  }, [orders, statusFilter, cityFilter]);
-
-  // ==========================================
-  // GROUP ORDERS BY STATUS
-  // ==========================================
-
-  const groupedOrders = useMemo(() => {
-    return ORDER_STATUSES.map((status) => ({
-      status,
-      orders: filteredOrders.filter(
-        (order) => (order.status || "pending") === status
-      ),
-    }));
-  }, [filteredOrders]);
-
-  // ==========================================
-  // FORMAT DATE
-  // ==========================================
+  const groupedOrders = useMemo(
+    () =>
+      ORDER_STATUSES.map((status) => ({
+        status,
+        orders: filteredOrders.filter(
+          (order) => (order.status || "pending") === status
+        ),
+      })).filter((group) => group.orders.length > 0),
+    [filteredOrders]
+  );
 
   function formatDate(date) {
     return new Date(date).toLocaleString(
       isArabic ? "ar-LB" : "en-US",
-      {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }
+      { dateStyle: "medium", timeStyle: "short" }
     );
   }
 
-  // ==========================================
-  // FORMAT PRICE
-  // ==========================================
-
   function formatPrice(amount, currency = "USD") {
     try {
-      return new Intl.NumberFormat(
-        isArabic ? "ar-LB" : "en-US",
-        {
-          style: "currency",
-          currency: currency || "USD",
-        }
-      ).format(Number(amount || 0));
+      return new Intl.NumberFormat(isArabic ? "ar-LB" : "en-US", {
+        style: "currency",
+        currency: currency || "USD",
+      }).format(Number(amount || 0));
     } catch {
       return `${Number(amount || 0).toFixed(2)} ${currency || "USD"}`;
     }
   }
-
-  // ==========================================
-  // STATUS LABELS
-  // ==========================================
 
   function getStatusLabel(status) {
     const labels = {
@@ -202,44 +154,28 @@ function AdminOrders() {
     return labels[status] || status || "-";
   }
 
-  // ==========================================
-  // LOADING SCREEN
-  // ==========================================
-
   if (loading) {
     return (
-      <div
-        className="admin-orders-page"
-        dir={isArabic ? "rtl" : "ltr"}
-      >
-        <p className="admin-orders-loading">
-          {isArabic
-            ? "جاري تحميل الطلبات..."
-            : "Loading orders..."}
-        </p>
+      <div className="admin-orders-page" dir={isArabic ? "rtl" : "ltr"}>
+        <div className="admin-orders-loading">
+          {isArabic ? "جاري تحميل الطلبات..." : "Loading orders..."}
+        </div>
       </div>
     );
   }
 
-  // ==========================================
-  // MAIN PAGE
-  // ==========================================
-
   return (
-    <div
-      className="admin-orders-page"
-      dir={isArabic ? "rtl" : "ltr"}
-    >
-      {/* PAGE HEADER */}
-
+    <div className="admin-orders-page" dir={isArabic ? "rtl" : "ltr"}>
       <div className="admin-orders-header">
         <div>
+          <span className="admin-orders-eyebrow">
+            {isArabic ? "إدارة المتجر" : "STORE MANAGEMENT"}
+          </span>
           <h1>{isArabic ? "الطلبات" : "Orders"}</h1>
-
           <p>
             {isArabic
-              ? "عرض وتنظيم طلبات الزبائن حسب الحالة والمنطقة"
-              : "View and organize customer orders by status and city"}
+              ? "تابعي الطلبات وحالاتها من مكان واحد."
+              : "Manage customer orders and track every stage."}
           </p>
         </div>
 
@@ -249,65 +185,45 @@ function AdminOrders() {
           onClick={handleRefresh}
           disabled={refreshing}
         >
+          <span aria-hidden="true">↻</span>
           {refreshing
-            ? isArabic
-              ? "جاري التحديث..."
-              : "Refreshing..."
-            : isArabic
-              ? "تحديث الطلبات"
-              : "Refresh Orders"}
+            ? isArabic ? "جاري التحديث..." : "Refreshing..."
+            : isArabic ? "تحديث الطلبات" : "Refresh Orders"}
         </button>
       </div>
 
-      {/* ERROR */}
-
-      {error && (
-        <div className="admin-orders-error">
-          {error}
-        </div>
-      )}
-
-      {/* SUMMARY */}
+      {error && <div className="admin-orders-error">{error}</div>}
 
       <div className="admin-orders-count">
-        <div>
-          <span>
-            {isArabic ? "كل الطلبات" : "Total Orders"}
-          </span>
+        <div className="admin-orders-stat">
+          <span>{isArabic ? "كل الطلبات" : "Total Orders"}</span>
           <strong>{orders.length}</strong>
         </div>
-
-        <div>
-          <span>
-            {isArabic ? "الطلبات المعروضة" : "Filtered Orders"}
-          </span>
+        <div className="admin-orders-stat">
+          <span>{isArabic ? "قيد الانتظار" : "Pending Orders"}</span>
+          <strong>
+            {orders.filter((order) => (order.status || "pending") === "pending").length}
+          </strong>
+        </div>
+        <div className="admin-orders-stat">
+          <span>{isArabic ? "الطلبات المعروضة" : "Showing"}</span>
           <strong>{filteredOrders.length}</strong>
         </div>
       </div>
 
-      {/* FILTERS */}
-
       <div className="admin-orders-filters">
         <div className="admin-orders-filter">
           <label htmlFor="orders-status-filter">
-            {isArabic ? "الحالة" : "Order Status"}
+            {isArabic ? "حالة الطلب" : "Order Status"}
           </label>
-
           <select
             id="orders-status-filter"
             value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(event.target.value)
-            }
+            onChange={(event) => setStatusFilter(event.target.value)}
           >
-            <option value="all">
-              {isArabic ? "كل الحالات" : "All Statuses"}
-            </option>
-
+            <option value="all">{isArabic ? "كل الحالات" : "All Statuses"}</option>
             {ORDER_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {getStatusLabel(status)}
-              </option>
+              <option key={status} value={status}>{getStatusLabel(status)}</option>
             ))}
           </select>
         </div>
@@ -316,22 +232,14 @@ function AdminOrders() {
           <label htmlFor="orders-city-filter">
             {isArabic ? "المنطقة" : "City"}
           </label>
-
           <select
             id="orders-city-filter"
             value={cityFilter}
-            onChange={(event) =>
-              setCityFilter(event.target.value)
-            }
+            onChange={(event) => setCityFilter(event.target.value)}
           >
-            <option value="all">
-              {isArabic ? "كل المناطق" : "All Cities"}
-            </option>
-
+            <option value="all">{isArabic ? "كل المناطق" : "All Cities"}</option>
             {cities.map((city) => (
-              <option key={city} value={city}>
-                {city}
-              </option>
+              <option key={city} value={city}>{city}</option>
             ))}
           </select>
         </div>
@@ -348,207 +256,136 @@ function AdminOrders() {
         </button>
       </div>
 
-      {/* VIEW TITLE */}
-
       <div className="admin-orders-view-heading">
-        <h2>
-          {statusFilter === "all"
-            ? isArabic
-              ? "لوحة الطلبات"
-              : "Orders Board"
-            : getStatusLabel(statusFilter)}
-        </h2>
-
-        <span>
-          {filteredOrders.length}{" "}
-          {isArabic ? "طلب" : "Orders"}
+        <div>
+          <h2>{isArabic ? "قائمة الطلبات" : "Orders Overview"}</h2>
+          <p>
+            {isArabic
+              ? "اضغطي على أي طلب لعرض تفاصيله."
+              : "Select an order to view its full details."}
+          </p>
+        </div>
+        <span className="admin-orders-result-count">
+          {filteredOrders.length} {isArabic ? "طلب" : "Orders"}
         </span>
       </div>
 
-      {/* ======================================
-          KANBAN BOARD
-          Appears when All Statuses is selected
-      ====================================== */}
-
-      {statusFilter === "all" ? (
-        <div className="admin-orders-board">
+      {filteredOrders.length === 0 ? (
+        <div className="admin-orders-empty">
+          <div className="admin-orders-empty-icon">⌕</div>
+          <h3>{isArabic ? "لا توجد طلبات" : "No Orders Found"}</h3>
+          <p>
+            {isArabic
+              ? "لا توجد طلبات تطابق خيارات التصفية."
+              : "No orders match the selected filters."}
+          </p>
+        </div>
+      ) : (
+        <div className="admin-orders-groups">
           {groupedOrders.map(({ status, orders: statusOrders }) => (
             <section
-              className={`admin-orders-column column-${status}`}
+              className={`admin-orders-group group-${status}`}
               key={status}
             >
-              {/* COLUMN HEADER */}
-
-              <div className="admin-orders-column-header">
-                <div>
-                  <h2>{getStatusLabel(status)}</h2>
-                  <span>{statusOrders.length}</span>
+              <div className="admin-orders-group-heading">
+                <div className="admin-orders-group-title">
+                  <span className={`admin-orders-status-dot dot-${status}`} />
+                  <h3>{getStatusLabel(status)}</h3>
+                  <span className="admin-orders-group-count">{statusOrders.length}</span>
                 </div>
+                {status === "pending" && (
+                  <span className="admin-orders-attention">
+                    {isArabic ? "بحاجة للمتابعة" : "Needs attention"}
+                  </span>
+                )}
               </div>
 
-              {/* COLUMN CONTENT */}
-
-              <div className="admin-orders-column-content">
-                {statusOrders.length === 0 ? (
-                  <div className="admin-orders-column-empty">
-                    {isArabic
-                      ? "لا توجد طلبات"
-                      : "No orders"}
-                  </div>
-                ) : (
-                  statusOrders.map((order) => (
-                    <div
-                      className="admin-order-board-card"
-                      key={order.id}
-                    >
-                      <div className="admin-order-board-top">
-                        <strong>#{order.id}</strong>
-
-                        <span
-                          className={`admin-order-status status-${status}`}
-                        >
-                          {getStatusLabel(status)}
+              <div className="admin-orders-card-grid">
+                {statusOrders.map((order) => (
+                  <article className="admin-order-card" key={order.id}>
+                    <div className="admin-order-card-top">
+                      <div>
+                        <span className="admin-order-number-label">
+                          {isArabic ? "رقم الطلب" : "ORDER"}
                         </span>
+                        <strong className="admin-order-number">#{order.id}</strong>
                       </div>
-
-                      <div className="admin-order-board-details">
-                        <p>
-                          <span aria-hidden="true">📍</span>
-                          {order.city ||
-                            (isArabic
-                              ? "غير محدد"
-                              : "Not specified")}
-                        </p>
-
-                        <p>
-                          <span aria-hidden="true">📅</span>
-                          {formatDate(order.created_at)}
-                        </p>
-                      </div>
-
-                      <div className="admin-order-board-footer">
-                        <strong>
-                          {formatPrice(
-                            order.total,
-                            order.currency
-                          )}
-                        </strong>
-
-                        <Link
-                          to={`/admin/orders/${order.id}`}
-                          className="admin-order-view-button"
-                        >
-                          {isArabic
-                            ? "عرض الطلب"
-                            : "View Order"}
-                        </Link>
-                      </div>
+                      <span className={`admin-order-status status-${status}`}>
+                        {getStatusLabel(status)}
+                      </span>
                     </div>
-                  ))
-                )}
+
+                    <div className="admin-order-card-info">
+                      <p>
+                        <span aria-hidden="true">⌖</span>
+                        {order.city || (isArabic ? "غير محدد" : "City not specified")}
+                      </p>
+                      <p>
+                        <span aria-hidden="true">◷</span>
+                        {formatDate(order.created_at)}
+                      </p>
+                    </div>
+
+                    <div className="admin-order-card-bottom">
+                      <div>
+                        <span>{isArabic ? "المجموع" : "Order Total"}</span>
+                        <strong>{formatPrice(order.total, order.currency)}</strong>
+                      </div>
+                      <button
+                        type="button"
+                        className="admin-order-view-button"
+                        onClick={() => setSelectedOrderId(order.id)}
+                      >
+                        {isArabic ? "عرض التفاصيل" : "View Details"}
+                        <span aria-hidden="true">{isArabic ? "←" : "→"}</span>
+                      </button>
+                    </div>
+                  </article>
+                ))}
               </div>
             </section>
           ))}
         </div>
-      ) : (
-        /* ======================================
-           FILTERED TABLE
-           Appears when a specific status is selected
-        ====================================== */
+      )}
 
-        <div className="admin-orders-table-wrapper">
-          {filteredOrders.length === 0 ? (
-            <div className="admin-orders-empty">
-              <h3>
-                {isArabic
-                  ? "لا توجد طلبات"
-                  : "No Orders Found"}
-              </h3>
-
-              <p>
-                {isArabic
-                  ? "لا توجد طلبات تطابق خيارات التصفية."
-                  : "No orders match the selected filters."}
-              </p>
+      {selectedOrderId && (
+        <div
+          className="admin-order-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setSelectedOrderId(null);
+              handleRefresh();
+            }
+          }}
+        >
+          <div
+            className="admin-order-modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label={isArabic ? "تفاصيل الطلب" : "Order details"}
+            dir={isArabic ? "rtl" : "ltr"}
+          >
+            <div className="admin-order-modal-topbar">
+              <div>
+                <strong>{isArabic ? "تفاصيل الطلب" : "Order Details"}</strong>
+                <span>{isArabic ? "مراجعة وتحديث الطلب" : "Review and update this order"}</span>
+              </div>
+              <button
+                type="button"
+                className="admin-order-modal-close"
+                aria-label={isArabic ? "إغلاق" : "Close"}
+                onClick={() => {
+                  setSelectedOrderId(null);
+                  handleRefresh();
+                }}
+              >
+                ×
+              </button>
             </div>
-          ) : (
-            <table className="admin-orders-table">
-              <thead>
-                <tr>
-                  <th>
-                    {isArabic ? "رقم الطلب" : "Order ID"}
-                  </th>
-
-                  <th>
-                    {isArabic ? "المنطقة" : "City"}
-                  </th>
-
-                  <th>
-                    {isArabic ? "التاريخ" : "Date"}
-                  </th>
-
-                  <th>
-                    {isArabic ? "الحالة" : "Status"}
-                  </th>
-
-                  <th>
-                    {isArabic ? "المجموع" : "Total"}
-                  </th>
-
-                  <th>
-                    {isArabic ? "التفاصيل" : "Details"}
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {filteredOrders.map((order) => (
-                  <tr key={order.id}>
-                    <td>
-                      <strong>#{order.id}</strong>
-                    </td>
-
-                    <td>
-                      {order.city ||
-                        (isArabic ? "غير محدد" : "Not specified")}
-                    </td>
-
-                    <td>
-                      {formatDate(order.created_at)}
-                    </td>
-
-                    <td>
-                      <span
-                        className={`admin-order-status status-${order.status || "pending"}`}
-                      >
-                        {getStatusLabel(order.status || "pending")}
-                      </span>
-                    </td>
-
-                    <td>
-                      <strong>
-                        {formatPrice(
-                          order.total,
-                          order.currency
-                        )}
-                      </strong>
-                    </td>
-
-                    <td>
-                      <Link
-                        to={`/admin/orders/${order.id}`}
-                        className="admin-order-view-button"
-                      >
-                        {isArabic
-                          ? "عرض الطلب"
-                          : "View Order"}
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+            <div className="admin-order-modal-scroll">
+              <AdminOrderDetails selectedOrderId={selectedOrderId} />
+            </div>
+          </div>
         </div>
       )}
     </div>
